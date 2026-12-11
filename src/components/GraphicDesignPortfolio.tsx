@@ -1,62 +1,46 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Loader2, Palette } from 'lucide-react';
-import ShinyText from './ShinyText';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Palette, X } from 'lucide-react';
 import {
-  buildImageViewerPath,
   getMediaType,
   GRAPHIC_DESIGN_RESTORE_KEY,
   GRAPHIC_DESIGN_SCROLL_KEY,
+  GRAPHIC_DESIGN_OPEN_KEY,
   toSogkiImageProxyUrl,
 } from '../utils/imageLinks';
+import { MediaLightbox } from './MediaLightbox';
 import {
   fetchGraphicsDesignPortfolio,
   type ClientCollection,
   type GraphicAsset,
 } from '../lib/graphicsDesignPortfolio';
+import { BayerWash } from './poster/BayerWash';
+import { LoadingBlock } from './poster/LoadingBlock';
 
-const AssetCard: React.FC<{ asset: GraphicAsset; cardKey: string }> = ({ asset, cardKey }) => {
-  const navigate = useNavigate();
+const AssetCard = ({ asset, cardKey }: { asset: GraphicAsset; cardKey: string }) => {
   const mediaLinks = asset.media_urls ?? [];
   const proxyLinks = mediaLinks.map((link) =>
     getMediaType(link) === 'image' ? toSogkiImageProxyUrl(link) : link
   );
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [proxyFailures, setProxyFailures] = useState<Record<number, boolean>>({});
+  const [viewerOpen, setViewerOpen] = useState(false);
   const hasMedia = mediaLinks.length > 0;
   const canSlide = mediaLinks.length > 1;
   const activeMediaType = hasMedia ? getMediaType(mediaLinks[activeImageIndex]) : 'image';
   const useDirectUrl = Boolean(proxyFailures[activeImageIndex]);
   const activeDisplayUrl = useDirectUrl ? mediaLinks[activeImageIndex] : proxyLinks[activeImageIndex];
 
-  const prevImage = () => {
-    setActiveImageIndex((prev) => (prev === 0 ? mediaLinks.length - 1 : prev - 1));
-  };
-
-  const nextImage = () => {
-    setActiveImageIndex((prev) => (prev === mediaLinks.length - 1 ? 0 : prev + 1));
-  };
-
-  const openViewer = () => {
-    sessionStorage.setItem(GRAPHIC_DESIGN_SCROLL_KEY, String(window.scrollY));
-    sessionStorage.setItem(GRAPHIC_DESIGN_RESTORE_KEY, '1');
-    navigate(buildImageViewerPath(mediaLinks, activeImageIndex));
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const thumbnailClassName = asset.thumbnail_class_name ?? undefined;
+  const openViewer = () => setViewerOpen(true);
 
   return (
-    <article
-      key={cardKey}
-      className="mb-4 break-inside-avoid rounded-xl border border-white/10 bg-white/5 overflow-hidden"
-    >
+    <article key={cardKey} className="overflow-hidden border border-mist/30 bg-void">
       {hasMedia ? (
-        <div className="relative h-36 sm:h-44 bg-black/40">
+        <div className="relative flex items-center justify-center bg-[#090812] p-3">
           {activeMediaType === 'video' ? (
             <video
               src={activeDisplayUrl}
-              className="h-full w-full object-cover"
+              className="max-h-[520px] w-full object-contain"
               muted
               controls
               playsInline
@@ -66,7 +50,7 @@ const AssetCard: React.FC<{ asset: GraphicAsset; cardKey: string }> = ({ asset, 
             <img
               src={activeDisplayUrl}
               alt={asset.title}
-              className="h-full w-full object-cover"
+              className="max-h-[520px] w-full object-contain"
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
@@ -82,63 +66,61 @@ const AssetCard: React.FC<{ asset: GraphicAsset; cardKey: string }> = ({ asset, 
             <>
               <button
                 type="button"
-                onClick={prevImage}
+                onClick={() =>
+                  setActiveImageIndex((prev) => (prev === 0 ? mediaLinks.length - 1 : prev - 1))
+                }
                 aria-label="Previous image"
-                className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white"
+                className="absolute left-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-mist/40 bg-void text-ink hover:border-mist"
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft size={18} strokeWidth={2.25} />
               </button>
               <button
                 type="button"
-                onClick={nextImage}
+                onClick={() =>
+                  setActiveImageIndex((prev) => (prev === mediaLinks.length - 1 ? 0 : prev + 1))
+                }
                 aria-label="Next image"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white"
+                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-mist/40 bg-void text-ink hover:border-mist"
               >
-                <ChevronRight size={14} />
+                <ChevronRight size={18} strokeWidth={2.25} />
               </button>
-              <div className="absolute bottom-2 right-2 text-[10px] px-2 py-1 rounded-md bg-black/70 text-gray-200 font-mono border border-white/20">
+              <div className="absolute bottom-2 right-2 border border-mist/30 bg-void px-2 py-1 font-mono text-[10px] text-mist">
                 {activeImageIndex + 1}/{mediaLinks.length}
               </div>
             </>
           )}
         </div>
       ) : (
-        <div
-          className={`h-24 sm:h-28 ${
-            thumbnailClassName ?? 'bg-gradient-to-br from-purple-500/50 to-indigo-500/50'
-          }`}
-        />
+        <div className={`h-24 sm:h-28 ${asset.thumbnail_class_name ?? 'bg-[#120f1c]'}`} />
       )}
 
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <h3 className="text-white text-sm sm:text-base font-semibold">{asset.title}</h3>
-          <span className="text-[10px] sm:text-xs px-2 py-1 rounded-full border border-purple-400/30 text-purple-300 bg-purple-500/10 font-mono">
-            {asset.category}
-          </span>
+      <div className="border-t border-mist/20 bg-void p-4 sm:p-5">
+        <div className="mb-2 flex items-start justify-between gap-3">
+          <h3 className="font-display text-xl text-ink">{asset.title}</h3>
+          <span className="chip shrink-0">{asset.category}</span>
         </div>
-        <p className="text-gray-400 text-xs sm:text-sm leading-relaxed mb-3">{asset.description}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-sm leading-relaxed text-white/70">{asset.description}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
           {asset.tools.map((tool) => (
-            <span
-              key={`${cardKey}-${tool}`}
-              className="text-[10px] sm:text-xs px-2 py-1 rounded-md bg-white/5 border border-white/10 text-gray-300 font-mono"
-            >
+            <span key={`${cardKey}-${tool}`} className="chip">
               {tool}
             </span>
           ))}
         </div>
         {hasMedia && (
-          <button
-            type="button"
-            onClick={openViewer}
-            className="inline-flex items-center gap-1 text-xs text-purple-300 hover:text-purple-200 mt-3"
-          >
+          <button type="button" onClick={openViewer} className="btn-ghost mt-4 h-11 px-4 text-sm">
             Open current media
-            <ExternalLink size={12} />
+            <ExternalLink size={16} strokeWidth={2.25} />
           </button>
         )}
       </div>
+      {viewerOpen && hasMedia && (
+        <MediaLightbox
+          links={mediaLinks}
+          startIndex={activeImageIndex}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
     </article>
   );
 };
@@ -147,6 +129,70 @@ export const GraphicDesignPortfolio: React.FC = () => {
   const [collections, setCollections] = useState<ClientCollection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    if (sessionStorage.getItem(GRAPHIC_DESIGN_RESTORE_KEY) !== '1') return null;
+    return sessionStorage.getItem(GRAPHIC_DESIGN_OPEN_KEY);
+  });
+  const [cols, setCols] = useState(() => {
+    if (typeof window === 'undefined') return 1;
+    if (window.matchMedia('(min-width: 1280px)').matches) return 3;
+    if (window.matchMedia('(min-width: 768px)').matches) return 2;
+    return 1;
+  });
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const tileRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pendingTile = useRef<string | null>(null);
+
+  const scrollToY = (top: number) => {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    root.style.scrollBehavior = previous;
+  };
+
+  useEffect(() => {
+    const syncCols = () => {
+      if (window.matchMedia('(min-width: 1280px)').matches) setCols(3);
+      else if (window.matchMedia('(min-width: 768px)').matches) setCols(2);
+      else setCols(1);
+    };
+    syncCols();
+    window.addEventListener('resize', syncCols);
+    return () => window.removeEventListener('resize', syncCols);
+  }, []);
+
+  useEffect(() => {
+    if (openId) sessionStorage.setItem(GRAPHIC_DESIGN_OPEN_KEY, openId);
+    else sessionStorage.removeItem(GRAPHIC_DESIGN_OPEN_KEY);
+  }, [openId]);
+
+  useLayoutEffect(() => {
+    if (loading) return;
+
+    if (sessionStorage.getItem(GRAPHIC_DESIGN_RESTORE_KEY) === '1') {
+      const saved = Number(sessionStorage.getItem(GRAPHIC_DESIGN_SCROLL_KEY) ?? '0');
+      sessionStorage.removeItem(GRAPHIC_DESIGN_RESTORE_KEY);
+      window.history.scrollRestoration = 'manual';
+      scrollToY(Number.isFinite(saved) ? saved : 0);
+      return;
+    }
+
+    if (openId && panelRef.current) {
+      const top = panelRef.current.getBoundingClientRect().top + window.scrollY - 120;
+      scrollToY(top);
+      return;
+    }
+
+    const tileId = pendingTile.current;
+    if (!tileId) return;
+    pendingTile.current = null;
+    const tile = tileRefs.current[tileId];
+    if (!tile) return;
+    const top = tile.getBoundingClientRect().top + window.scrollY - 160;
+    scrollToY(top);
+  }, [loading, openId, cols]);
 
   useEffect(() => {
     let cancelled = false;
@@ -166,72 +212,133 @@ export const GraphicDesignPortfolio: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative min-h-screen pt-28 pb-16 px-4 sm:px-6 z-20">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-10 sm:mb-12">
-          <p className="text-purple-300 text-sm tracking-widest mb-3">Graphic design showcase</p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-mono mb-4">
-            <ShinyText text="Graphic Design Portfolio" speed={3} />
-          </h1>
-          <p className="text-gray-400 text-sm sm:text-base max-w-3xl mx-auto">
-            Selected visual work organized by client. Open each client dropdown to explore assets in a masonry layout.
+    <section className="relative z-20 min-h-screen overflow-hidden bg-void px-5 pb-16 pt-24 [overflow-anchor:none] sm:px-8">
+      <div className="pointer-events-none absolute -right-6 -top-4 h-[52vmin] w-[52vmin] opacity-70">
+        <BayerWash variant="corner" resolution={120} opacity={0.95} />
+      </div>
+      <div className="pointer-events-none absolute -bottom-8 -left-8 h-[46vmin] w-[46vmin] scale-[-1] opacity-60">
+        <BayerWash variant="corner" resolution={110} opacity={0.9} />
+      </div>
+
+      <div className="relative mx-auto max-w-[1400px]">
+        <Link to="/" className="btn-ghost mb-10 inline-flex items-center gap-2">
+          <ArrowLeft size={16} strokeWidth={2.25} />
+          Back home
+        </Link>
+
+        <header className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="font-micro text-mist/80">01 / DESIGN</p>
+          <div className="relative mx-auto mt-5 inline-block">
+            <span className="font-jp-stamp pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-base tracking-[0.18em] text-[#5b21b6] sm:text-lg">
+              デザイン
+            </span>
+            <h1 className="font-display relative text-4xl leading-[0.9] text-ink sm:text-5xl md:text-6xl">
+              Design
+            </h1>
+          </div>
+          <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
+            Selected visual work organized by client. Open a client to look through the assets.
           </p>
-        </div>
+        </header>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-4">
-            <Loader2 className="text-purple-400 animate-spin" size={40} />
-            <p className="text-gray-400">Loading portfolio...</p>
-          </div>
+          <LoadingBlock label="Loading portfolio…" />
         ) : error ? (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 sm:p-8 text-center">
-            <p className="text-red-300 font-mono text-lg mb-2">Failed to load portfolio</p>
-            <p className="text-gray-400 text-sm">{error}</p>
-            <p className="text-gray-500 text-xs mt-2">
-              Ensure the graphics_design_collections and graphics_design_assets tables exist and are seeded.
-            </p>
+          <div className="border border-rose-400/30 bg-void p-6">
+            <p className="mb-2 font-mono text-lg text-rose-300">Failed to load portfolio</p>
+            <p className="text-sm text-white/50">{error}</p>
           </div>
         ) : collections.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-black/30 p-6 sm:p-8 text-center">
-            <p className="text-white font-mono text-lg mb-2">No graphic design showcases yet</p>
-            <p className="text-gray-400 text-sm sm:text-base">
+          <div className="border border-mist/30 bg-void p-6">
+            <p className="font-display text-lg text-ink">No graphic design showcases yet</p>
+            <p className="mt-2 text-sm text-white/50">
               Add entries in the Supabase graphics_design_collections and graphics_design_assets tables.
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {collections.map((collection) => (
-              <details
-                key={collection.id}
-                className="group rounded-2xl border border-white/10 bg-black/30 overflow-hidden"
-              >
-                <summary className="list-none cursor-pointer px-5 sm:px-6 py-4 sm:py-5 flex items-center gap-3 sm:gap-4 hover:bg-white/5">
-                  <div className="p-2 rounded-lg bg-white/5 border border-white/10 text-purple-300">
-                    <Palette size={18} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-white text-lg sm:text-xl font-semibold font-mono">{collection.client}</h2>
-                    <p className="text-gray-400 text-xs sm:text-sm mt-1">{collection.summary}</p>
-                  </div>
-                  <ChevronDown
-                    className="text-gray-400 transition-transform duration-150 group-open:rotate-180"
-                    size={18}
-                  />
-                </summary>
+          <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {collections.map((collection, index) => {
+              const open = openId === collection.id;
+              const openIndex = collections.findIndex((item) => item.id === openId);
+              const panelAfter =
+                openIndex >= 0
+                  ? Math.min(collections.length - 1, Math.floor(openIndex / cols) * cols + cols - 1)
+                  : -1;
+              const openCollection = openIndex >= 0 ? collections[openIndex] : null;
 
-                <div className="px-5 sm:px-6 pb-5 sm:pb-6">
-                  <div className="columns-1 md:columns-2 xl:columns-3 gap-4 [column-fill:_balance]">
-                    {collection.assets.map((asset) => (
-                      <AssetCard
-                        key={`${collection.id}-${asset.id}`}
-                        cardKey={`${collection.id}-${asset.id}`}
-                        asset={asset}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </details>
-            ))}
+              return (
+                <Fragment key={collection.id}>
+                  <button
+                    type="button"
+                    ref={(node) => {
+                      tileRefs.current[collection.id] = node;
+                    }}
+                    aria-expanded={open}
+                    onClick={() =>
+                      setOpenId((current) => {
+                        if (current === collection.id) {
+                          pendingTile.current = collection.id;
+                          return null;
+                        }
+                        return collection.id;
+                      })
+                    }
+                    className={`flex h-full items-center gap-3 border border-mist/30 px-5 py-4 text-left ${
+                      open ? 'bg-panel' : 'bg-void'
+                    }`}
+                  >
+                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-mist/35 bg-void text-mist">
+                      <Palette size={18} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="font-display text-xl text-ink">{collection.client}</h2>
+                      <p className="mt-1 line-clamp-2 text-sm text-white/65">{collection.summary}</p>
+                    </div>
+                    <ChevronDown
+                      className={`shrink-0 text-mist/70 transition-transform ${open ? 'rotate-180' : ''}`}
+                      size={18}
+                      strokeWidth={2.25}
+                    />
+                  </button>
+                  {index === panelAfter && openCollection && (
+                    <div
+                      ref={panelRef}
+                      className="col-span-full border border-mist/30 bg-panel px-5 py-5"
+                    >
+                      <div className="mb-5 flex items-start justify-between gap-4 border-b border-mist/20 pb-4">
+                        <div>
+                          <p className="font-micro text-mist">Viewing</p>
+                          <h3 className="font-display mt-2 text-3xl text-ink sm:text-4xl">
+                            {openCollection.client}
+                          </h3>
+                          <p className="mt-2 max-w-xl text-sm text-white/65">{openCollection.summary}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (openCollection) pendingTile.current = openCollection.id;
+                            setOpenId(null);
+                          }}
+                          className="inline-flex h-14 w-14 shrink-0 items-center justify-center border border-mist bg-void text-ink hover:bg-panel"
+                          aria-label={`Close ${openCollection.client}`}
+                        >
+                          <X size={28} strokeWidth={2.5} />
+                        </button>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {openCollection.assets.map((asset) => (
+                          <AssetCard
+                            key={`${openCollection.id}-${asset.id}`}
+                            cardKey={`${openCollection.id}-${asset.id}`}
+                            asset={asset}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </Fragment>
+              );
+            })}
           </div>
         )}
       </div>

@@ -1,11 +1,7 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
 import { Briefcase, ChevronDown, Share2 } from 'lucide-react';
-import { navItems as defaultNavItems } from './NavbarData';
+import { navItems as defaultNavItems, type NavItem } from './NavbarData';
 import { ProjectsDropdown } from './ProjectsDropdown';
 import { SocialDropdown } from './SocialDropdown';
-
-type NavItem = (typeof defaultNavItems)[number];
 
 interface DesktopNavProps {
   isScrolled: boolean;
@@ -16,152 +12,98 @@ interface DesktopNavProps {
 }
 
 export const DesktopNav: React.FC<DesktopNavProps> = ({
-  isScrolled,
   activeDropdown,
   setActiveDropdown,
   handleNavClick,
   navItems: navItemsProp,
 }) => {
-  const navItems = navItemsProp ?? defaultNavItems;
-  const navRef = useRef<HTMLElement>(null);
-
-  const handleGlowMove = (event: React.MouseEvent<HTMLElement>) => {
-    const nav = navRef.current;
-    if (!nav) return;
-
-    const rect = nav.getBoundingClientRect();
-    nav.style.setProperty('--nav-glow-x', `${event.clientX - rect.left}px`);
-    nav.style.setProperty('--nav-glow-y', `${event.clientY - rect.top}px`);
-  };
+  const navItems = navItemsProp ?? [...defaultNavItems];
 
   return (
-    <motion.nav
-      ref={navRef}
-      className={`hidden md:flex transition-all duration-200 ease-out relative ${
-        isScrolled 
-          ? 'bg-black border border-white/20 shadow-lg shadow-purple-500/10' 
-          : 'bg-black/90 border border-white/10'
-      } rounded-full ${isScrolled ? 'px-4 py-2' : 'px-6 py-3'}`}
-      style={{ '--nav-glow-x': '50%', '--nav-glow-y': '50%' } as React.CSSProperties}
-      initial={{ y: -100, opacity: 0, scale: 0.8 }}
-      animate={{ 
-        y: 0, 
-        opacity: 1, 
-        scale: isScrolled ? 0.95 : 1,
-      }}
-      transition={{ 
-        duration: 0.15, 
-        type: "tween",
-        ease: "easeOut"
-      }}
-      whileHover={{ scale: isScrolled ? 0.98 : 1.02 }}
-      onMouseMove={handleGlowMove}
+    <nav
+      className="hidden border border-mist/35 bg-panel/95 md:block"
+      aria-label="Primary"
     >
-      {/* Animated glow effect that follows mouse */}
-      <div 
-        className="absolute inset-0 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-        style={{
-          background: 'radial-gradient(520px circle at var(--nav-glow-x) var(--nav-glow-y), rgba(147, 51, 234, 0.15), transparent 42%)',
-        }}
-      />
-
-      <div className="flex items-center gap-3 lg:gap-4 relative z-10">
-        {/* Logo */}
-        <motion.div 
-          className={`flex items-center gap-2 text-white font-bold transition-all duration-150 font-mono ${
-            isScrolled ? 'text-sm' : 'text-base'
-          }`}
-          whileHover={{ scale: 1.1, rotate: 5 }}
-          whileTap={{ scale: 0.95 }}
+      <div className="flex items-center gap-0.5 px-2 py-1.5">
+        <button
+          type="button"
+          onClick={() => handleNavClick('#home')}
+          className="px-2.5 py-1.5 font-display text-[13px] tracking-tight text-ink"
         >
-          <span>Sogki.dev</span>
-        </motion.div>
+          Sogki.dev
+        </button>
 
-        {/* Desktop Navigation Items */}
-        <div className="flex items-center gap-1 lg:gap-2">
+        <div className="mx-1 h-5 w-px bg-mist/30" aria-hidden />
+
+        <div className="flex items-center">
           {navItems.map((item) => (
-            <div key={item.label} className="relative group">
+            <div key={item.label} className="group relative">
               <button
+                type="button"
                 onClick={() => handleNavClick(item.href)}
-                className={`flex items-center gap-1.5 lg:gap-2 text-gray-300 hover:text-white transition-all duration-150 rounded-full relative overflow-hidden ${
-                  isScrolled ? 'px-2 py-1' : 'px-3 py-2'
-                }`}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] text-white/80 hover:bg-[#161222] hover:text-ink"
                 aria-label={item.label}
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full opacity-0 group-hover:opacity-20 transition-opacity duration-150" />
-                
-                <span className={`relative z-10 ${isScrolled ? 'text-sm' : 'text-base'}`}>
-                  {item.icon}
-                </span>
-                <span className={`hidden lg:inline relative z-10 ${isScrolled ? 'text-xs' : 'text-sm'}`}>
-                  {item.label}
-                </span>
+                <span className="text-mist">{item.icon}</span>
+                <span className="hidden xl:inline">{item.label}</span>
               </button>
-              
-              {/* Enhanced Tooltip */}
-              <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none z-50">
-                <div className="bg-gradient-to-br from-purple-500 to-indigo-500 border border-white/20 rounded-lg px-3 py-2 text-sm text-white whitespace-nowrap shadow-lg shadow-purple-500/20">
-                  <div className="font-medium">{item.label}</div>
-                  <div className="text-xs text-white/80">{item.labelJp}</div>
-                  <div className="text-xs text-white/60 mt-1">{item.description}</div>
+              <div className="nav-tip min-w-[10rem]">
+                <div className="whitespace-nowrap text-sm text-ink">{item.label}</div>
+                <div className="font-jp text-xs text-mist">{item.labelJp}</div>
+                <div className="mt-1 whitespace-nowrap font-mono text-[10px] text-white/55">
+                  {item.description}
                 </div>
               </div>
             </div>
           ))}
 
-          {/* Projects Dropdown */}
-          <div className="relative dropdown-container">
+          <div className="dropdown-container relative">
             <button
+              type="button"
               onClick={() => setActiveDropdown(activeDropdown === 'projects' ? null : 'projects')}
-              className={`flex items-center gap-1.5 lg:gap-2 text-gray-300 hover:text-white transition-all duration-150 rounded-full relative overflow-hidden ${
-                isScrolled ? 'px-2 py-1' : 'px-3 py-2'
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] ${
+                activeDropdown === 'projects'
+                  ? 'bg-[#161222] text-ink'
+                  : 'text-white/80 hover:bg-[#161222] hover:text-ink'
               }`}
               aria-label="Projects"
               aria-expanded={activeDropdown === 'projects'}
+              aria-haspopup="menu"
             >
-              <div className={`absolute inset-0 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full opacity-0 ${activeDropdown === 'projects' ? 'opacity-20' : 'group-hover:opacity-20'} transition-opacity duration-150`} />
-              <Briefcase size={isScrolled ? 16 : 18} className="relative z-10" />
-              <span className={`hidden lg:inline relative z-10 ${isScrolled ? 'text-xs' : 'text-sm'}`}>
-                Projects
-              </span>
-              <motion.div
-                animate={{ rotate: activeDropdown === 'projects' ? 180 : 0 }}
-                transition={{ duration: 0.15 }}
-                className="relative z-10"
-              >
-                <ChevronDown size={isScrolled ? 12 : 14} />
-              </motion.div>
+              <Briefcase size={14} />
+              <span className="hidden lg:inline">Projects</span>
+              <ChevronDown
+                size={12}
+                className={`transition-transform ${activeDropdown === 'projects' ? 'rotate-180' : ''}`}
+              />
             </button>
-            <ProjectsDropdown isOpen={activeDropdown === 'projects'} isScrolled={isScrolled} />
+            <ProjectsDropdown isOpen={activeDropdown === 'projects'} />
           </div>
 
-          {/* Social Dropdown */}
-          <div className="relative dropdown-container">
+          <div className="dropdown-container relative">
             <button
+              type="button"
               onClick={() => setActiveDropdown(activeDropdown === 'social' ? null : 'social')}
-              className={`flex items-center gap-1.5 lg:gap-2 text-gray-300 hover:text-white transition-all duration-150 rounded-full relative overflow-hidden ${
-                isScrolled ? 'px-2 py-1' : 'px-3 py-2'
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] ${
+                activeDropdown === 'social'
+                  ? 'bg-[#161222] text-ink'
+                  : 'text-white/80 hover:bg-[#161222] hover:text-ink'
               }`}
               aria-label="Social Links"
               aria-expanded={activeDropdown === 'social'}
+              aria-haspopup="menu"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full opacity-0 group-hover:opacity-20 transition-opacity duration-150" />
-              <Share2 size={isScrolled ? 16 : 18} className="relative z-10" />
-              <span className={`hidden lg:inline relative z-10 ${isScrolled ? 'text-xs' : 'text-sm'}`}>
-                Social
-              </span>
-              <motion.div
-                animate={{ rotate: activeDropdown === 'social' ? 180 : 0 }}
-                transition={{ duration: 0.3 }}
-                className="relative z-10"
-              >
-                <ChevronDown size={isScrolled ? 12 : 14} />
-              </motion.div>
+              <Share2 size={14} />
+              <span className="hidden lg:inline">Social</span>
+              <ChevronDown
+                size={12}
+                className={`transition-transform ${activeDropdown === 'social' ? 'rotate-180' : ''}`}
+              />
             </button>
-            <SocialDropdown isOpen={activeDropdown === 'social'} isScrolled={isScrolled} />
+            <SocialDropdown isOpen={activeDropdown === 'social'} />
           </div>
         </div>
       </div>
-    </motion.nav>
+    </nav>
   );
 };

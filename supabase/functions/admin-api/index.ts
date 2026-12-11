@@ -14,8 +14,11 @@ const corsHeaders = {
 };
 
 const BUCKET_BLOG_IMAGES = 'blog-images';
+const BUCKET_ASSETS = 'assets';
 const BUCKET_RESOURCEPACKS = 'resourcepacks';
 const BUCKET_CV_DOCUMENTS = 'cv-documents';
+const BUCKET_GRAPHICS = 'graphics-design-portfolio';
+const MAX_GRAPHIC_BYTES = 25 * 1024 * 1024;
 const MAX_BLOG_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 const MAX_BINDER_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_RESOURCEPACK_BYTES = 200 * 1024 * 1024; // 200 MB
@@ -94,11 +97,18 @@ Deno.serve(async (req) => {
       if (parts[0] === 'binder_showcases' && parts[1] === 'upload' && req.method === 'POST') {
         return await handleBinderShowcaseImageUpload(supabase, req);
       }
+      if (parts[0] === 'assets' && parts[1] === 'upload' && req.method === 'POST') {
+        return await handleGraphicsUpload(supabase, req);
+      }
       if (parts[0] === 'cvs' && parts[1] === 'upload' && req.method === 'POST') {
         return await handleCvUpload(supabase, req);
       }
       if (parts[0] === 'cvs' && parts[2] === 'reextract' && req.method === 'POST') {
         return await handleCvReextract(supabase, parts[1]);
+      }
+      // Project hero preview upload: POST projects/preview-upload
+      if (parts[0] === 'projects' && parts[1] === 'preview-upload' && req.method === 'POST') {
+        return await handleProjectPreviewUpload(supabase, req);
       }
       const body = req.method !== 'DELETE' ? await req.json().catch(() => ({})) : {};
       return await handleMutate(supabase, req.method, parts, body);
@@ -265,6 +275,54 @@ async function handleGet(supabase: any, parts: string[], url: URL) {
     default:
       return json({ error: 'Unknown resource' }, 404);
   }
+}
+
+async function handleProjectPreviewUpload(supabase: any, req: Request) {
+  const parsed = await parseUploadRequest(req);
+  const { fileBytes, filename, mimeType, projectId, projectSlug } = parsed;
+
+  if (!fileBytes || !filename) return json({ error: 'file and filename required' }, 400);
+  if (!projectId && !projectSlug) return json({ error: 'project_id or project_slug required' }, 400);
+  if (fileBytes.byteLength > MAX_BLOG_IMAGE_BYTES) {
+    return json({ error: 'Image too large. Max size is 10 MB.' }, 413);
+  }
+
+  let projectQuery = supabase.from('projects').select('id, title, slug');
+  projectQuery = projectId
+    ? projectQuery.eq('id', projectId)
+    : projectQuery.eq('slug', projectSlug);
+  const { data: project, error: projectErr } = await projectQuery.maybeSingle();
+  if (projectErr) throw projectErr;
+  if (!project) return json({ error: 'Project not found' }, 404);
+
+  const ext = filename.split('.').pop() || 'png';
+  const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext.toLowerCase()) ? ext.toLowerCase() : 'png';
+  const key = slugify(project.slug || project.title || project.id);
+  const storagePath = `project-previews/${key}.${safeExt}`;
+  const contentType = mimeType && mimeType.startsWith('image/') ? mimeType : `image/${safeExt}`;
+
+  const { error: uploadErr } = await supabase.storage
+    .from(BUCKET_ASSETS)
+    .upload(storagePath, fileBytes, { contentType, upsert: true, cacheControl: '3600' });
+  if (uploadErr) return json({ error: uploadErr.message }, 400);
+
+  const { data: urlData } = supabase.storage.from(BUCKET_ASSETS).getPublicUrl(storagePath);
+  // Cache-bust so browsers pick up replaced previews
+  const publicUrl = `${urlData.publicUrl}?v=${Date.now()}`;
+
+  const { data: updated, error: updateErr } = await supabase
+    .from('projects')
+    .update({
+      hero_image_url: publicUrl,
+      screenshots: [publicUrl],
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', project.id)
+    .select()
+    .single();
+  if (updateErr) throw updateErr;
+
+  return json({ url: publicUrl, path: storagePath, project: updated });
 }
 
 async function handleBlogImageUpload(supabase: any, req: Request) {
@@ -534,6 +592,8 @@ async function parseUploadRequest(req: Request) {
         title: '',
         notes: null as string | null,
         previewBytes: null as Uint8Array | null,
+        projectId: '',
+        projectSlug: '',
       };
     }
     const buffer = new Uint8Array(await fileField.arrayBuffer());
@@ -557,6 +617,9 @@ async function parseUploadRequest(req: Request) {
       title: String(form.get('title') ?? ''),
       notes: nullableText(form.get('notes')),
       previewBytes,
+      projectId: String(form.get('project_id') ?? ''),
+      projectSlug: String(form.get('project_slug') ?? ''),
+      folder: String(form.get('folder') ?? ''),
     };
   }
 
@@ -580,7 +643,38 @@ async function parseUploadRequest(req: Request) {
     title: String(body?.title ?? ''),
     notes: body?.notes == null ? null : String(body.notes),
     previewBytes: null as Uint8Array | null,
+    projectId: String(body?.project_id ?? ''),
+    projectSlug: String(body?.project_slug ?? ''),
+    folder: String(body?.folder ?? ''),
   };
+}
+
+async function handleGraphicsUpload(supabase: any, req: Request) {
+  const parsed = await parseUploadRequest(req);
+  const { fileBytes, filename, mimeType, folder } = parsed;
+  if (!fileBytes || !filename) return json({ error: 'file and filename required' }, 400);
+  if (fileBytes.byteLength > MAX_GRAPHIC_BYTES) {
+    return json({ error: 'File too large. Max size is 25 MB.' }, 413);
+  }
+
+  const ext = (filename.split('.').pop() || '').toLowerCase();
+  const allowed = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg', 'mp4', 'webm'];
+  if (!allowed.includes(ext)) {
+    return json({ error: 'Use an image (png, jpg, webp, gif, svg, avif) or video (mp4, webm).' }, 400);
+  }
+
+  const safeFolder = (folder || 'uncategorized').replace(/[^a-zA-Z0-9/_-]/g, '').replace(/^\/+|\/+$/g, '') || 'uncategorized';
+  const safeFile = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `${safeFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}-${safeFile}`;
+  const contentType = mimeType || (ext === 'mp4' || ext === 'webm' ? `video/${ext}` : `image/${ext === 'jpg' ? 'jpeg' : ext}`);
+
+  const { data: upload, error: uploadErr } = await supabase.storage
+    .from(BUCKET_GRAPHICS)
+    .upload(path, fileBytes, { contentType, upsert: false });
+  if (uploadErr) return json({ error: uploadErr.message }, 400);
+
+  const { data: urlData } = supabase.storage.from(BUCKET_GRAPHICS).getPublicUrl(upload.path);
+  return json({ url: urlData.publicUrl, path: upload.path });
 }
 
 function decodeBase64(value: string) {

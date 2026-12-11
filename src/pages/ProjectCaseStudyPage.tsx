@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowLeft, ExternalLink, Github } from 'lucide-react';
-import { fetchProjectBySlug, fetchProjects } from '../lib/siteData';
+import { ArrowLeft, ArrowRight, ExternalLink, Github } from 'lucide-react';
+import { fetchProjectBySlug, fetchProjects, sortWorkProjects } from '../lib/siteData';
 import type { Project } from '../lib/siteData';
-import { projectAccent } from '../lib/siteData';
-import { toSogkiImageProxyUrl } from '../utils/imageLinks';
 import ProjectStatusBadge from '../components/ProjectStatusBadge';
+import { BayerWash } from '../components/poster/BayerWash';
+import { LoadingBlock } from '../components/poster/LoadingBlock';
+import { toSogkiImageProxyUrl } from '../utils/imageLinks';
+
+function ProjectHero({ src, alt }: { src: string; alt: string }) {
+  return (
+    <img
+      src={toSogkiImageProxyUrl(src)}
+      alt={alt}
+      className="mx-auto max-h-[520px] w-full object-contain"
+      data-raw-src={src}
+      onError={(event) => {
+        const el = event.currentTarget;
+        const raw = el.dataset.rawSrc;
+        if (raw && el.src !== raw) el.src = raw;
+      }}
+    />
+  );
+}
 
 export function ProjectCaseStudyPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -18,183 +34,137 @@ export function ProjectCaseStudyPage() {
 
   useEffect(() => {
     if (!slug) return;
+    setLoading(true);
     Promise.all([fetchProjectBySlug(slug), fetchProjects()])
-      .then(([p, all]) => {
-        setProject(p);
-        setAllProjects(all);
+      .then(([found, all]) => {
+        const ordered = sortWorkProjects(all);
+        setAllProjects(ordered);
+        setProject(found ?? ordered.find((item) => item.slug === slug) ?? null);
       })
       .catch(() => setProject(null))
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) {
-    return (
-      <section className="relative min-h-[60vh] px-4 py-24 sm:px-6">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-purple-500 border-t-transparent" />
-        </div>
-      </section>
-    );
-  }
-
-  if (!project) {
-    return (
-      <section className="relative min-h-[60vh] px-4 py-24 sm:px-6">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="mb-4 text-2xl font-bold text-white">Project not found</h1>
-          <Link to="/projects" className="text-purple-400 hover:text-purple-300">
-            ← All projects
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  const accent = projectAccent(project);
-  const idx = allProjects.findIndex((p) => p.id === project.id);
+  const idx = project ? allProjects.findIndex((item) => item.id === project.id) : -1;
   const prev = idx > 0 ? allProjects[idx - 1] : null;
   const next = idx >= 0 && idx < allProjects.length - 1 ? allProjects[idx + 1] : null;
-  const body = project.long_description ?? project.description;
+  const body = project ? (project.long_description ?? project.description) : '';
 
   return (
-    <article className="relative min-h-screen px-4 pb-20 pt-24 sm:px-6">
-      <div className="mx-auto max-w-3xl">
-        <Link
-          to="/projects"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-gray-400 hover:text-purple-300"
-        >
-          <ArrowLeft size={16} />
+    <article className="relative z-20 min-h-screen overflow-hidden bg-void px-5 pb-20 pt-24 sm:px-8">
+      <div className="pointer-events-none absolute -right-10 top-16 h-[42vmin] w-[42vmin] opacity-55">
+        <BayerWash variant="corner" resolution={100} opacity={0.8} />
+      </div>
+      <div className="pointer-events-none absolute -bottom-16 -left-12 h-[36vmin] w-[36vmin] scale-[-1] opacity-40">
+        <BayerWash variant="corner" resolution={90} opacity={0.75} />
+      </div>
+
+      <div className="relative mx-auto max-w-3xl">
+        <Link to="/projects" className="btn-ghost inline-flex items-center gap-2">
+          <ArrowLeft size={16} strokeWidth={2.25} />
           All projects
         </Link>
 
-        {project.hero_image_url && (
-          <div className="mb-8 overflow-hidden rounded-xl border border-white/10">
-            <img
-              src={toSogkiImageProxyUrl(project.hero_image_url)}
-              alt={project.title}
-              className="aspect-video w-full object-cover object-top"
-              data-raw-src={project.hero_image_url}
-              onError={(e) => {
-                const img = e.target as HTMLImageElement;
-                const raw = img.dataset.rawSrc;
-                if (raw && img.src !== raw) {
-                  img.src = raw;
-                }
-              }}
-            />
+        {loading ? (
+          <LoadingBlock label="Loading project…" />
+        ) : !project ? (
+          <div className="mt-14 border border-mist/30 bg-void px-6 py-12">
+            <p className="font-micro text-mist/80">PROJECT</p>
+            <h1 className="font-display mt-4 text-4xl text-ink">Project not found</h1>
+            <p className="mt-3 text-sm text-white/60">That case study isn’t published, or the link is out of date.</p>
           </div>
-        )}
+        ) : (
+          <>
+            <header className="mx-auto mt-12 max-w-2xl text-center">
+              <p className="font-micro text-mist/80">PROJECT</p>
+              <div className="relative mx-auto mt-5 inline-block">
+                {project.title_jp && project.title_jp !== project.title && (
+                  <span className="font-jp-stamp pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-base tracking-[0.12em] text-[#5b21b6] sm:text-lg">
+                    {project.title_jp}
+                  </span>
+                )}
+                <h1 className="font-display relative text-4xl leading-[0.95] text-ink sm:text-5xl">{project.title}</h1>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <ProjectStatusBadge status={project.status} />
+                {project.tier === 'main' && <span className="chip">Main project</span>}
+              </div>
+              <p className="mt-5 text-base text-white/70">{project.tagline ?? project.description}</p>
 
-        <header className="mb-8">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <ProjectStatusBadge status={project.status} />
-            {project.tier === 'main' && (
-              <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-amber-200">
-                Main project
-              </span>
-            )}
-          </div>
-          <h1 className="font-mono text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
-            {project.title}
-          </h1>
-          {project.title_jp && (
-            <p className="mt-2 text-purple-300">{project.title_jp}</p>
-          )}
-          <p className="mt-4 text-lg text-gray-300">
-            {project.tagline ?? project.description}
-          </p>
+              {(project.status === 'offline' || project.status === 'ceased') && project.status_note && (
+                <p className="mt-5 border border-mist/30 bg-void px-4 py-3 text-left text-sm text-white/65">
+                  {project.status_note}
+                </p>
+              )}
 
-          {(project.status === 'offline' || project.status === 'ceased') && project.status_note && (
-            <div className="mt-4 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-gray-400">
-              {project.status_note}
-            </div>
-          )}
-
-          {project.metrics.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {project.metrics.map((m) => (
-                <div
-                  key={m.label}
-                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-2"
-                >
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500">{m.label}</p>
-                  <p className="font-mono text-sm text-white">{m.value}</p>
+              {project.metrics.length > 0 && (
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {project.metrics.map((metric) => (
+                    <div key={metric.label} className="border border-mist/30 bg-void px-4 py-3 text-left">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">{metric.label}</p>
+                      <p className="mt-1 font-mono text-sm text-ink">{metric.value}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              )}
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            {project.show_demo_link && project.demo && (
-              <a
-                href={project.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex items-center gap-2 rounded-lg bg-gradient-to-r px-4 py-2 text-sm font-medium text-white ${accent}`}
-              >
-                <ExternalLink size={16} />
-                {project.status === 'closed_beta' ? 'Visit site' : 'Live demo'}
-              </a>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                {project.show_demo_link && project.demo && (
+                  <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-solid">
+                    <ExternalLink size={16} strokeWidth={2.25} />
+                    {project.status === 'closed_beta' ? 'Visit site' : 'Live demo'}
+                  </a>
+                )}
+                {project.github && (
+                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                    <Github size={16} strokeWidth={2.25} />
+                    GitHub
+                  </a>
+                )}
+              </div>
+            </header>
+
+            {project.hero_image_url && (
+              <div className="mt-10 border border-mist/30 bg-[#090812]">
+                <ProjectHero src={project.hero_image_url} alt={project.title} />
+              </div>
             )}
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm text-gray-300 hover:bg-white/5"
-              >
-                <Github size={16} />
-                GitHub
-              </a>
-            )}
-          </div>
-        </header>
 
-        <motion.div
-          className="prose prose-invert prose-purple max-w-none prose-headings:font-mono prose-a:text-purple-300"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown>
-        </motion.div>
-
-        {project.technologies.length > 0 && (
-          <div className="mt-10 border-t border-white/10 pt-8">
-            <h2 className="mb-3 font-mono text-sm uppercase tracking-wider text-gray-500">
-              Stack
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {project.technologies.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-gray-300"
-                >
-                  {t}
-                </span>
-              ))}
+            <div className="blog-content mt-10">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown>
             </div>
-          </div>
+
+            {project.technologies.length > 0 && (
+              <div className="mt-10 border-t border-mist/25 pt-8">
+                <h2 className="font-micro text-mist/80">Stack</h2>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {project.technologies.map((tech) => (
+                    <span key={tech} className="chip">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <nav className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-mist/25 pt-8">
+              {prev?.slug ? (
+                <Link to={`/projects/${prev.slug}`} className="btn-ghost">
+                  <ArrowLeft size={16} strokeWidth={2.25} />
+                  {prev.title}
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next?.slug ? (
+                <Link to={`/projects/${next.slug}`} className="btn-ghost">
+                  {next.title}
+                  <ArrowRight size={16} strokeWidth={2.25} />
+                </Link>
+              ) : null}
+            </nav>
+          </>
         )}
-
-        <nav className="mt-12 flex justify-between gap-4 border-t border-white/10 pt-8 text-sm">
-          {prev?.slug ? (
-            <Link to={`/projects/${prev.slug}`} className="text-gray-400 hover:text-purple-300">
-              ← {prev.title}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next?.slug ? (
-            <Link
-              to={`/projects/${next.slug}`}
-              className="text-right text-gray-400 hover:text-purple-300"
-            >
-              {next.title} →
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
       </div>
     </article>
   );

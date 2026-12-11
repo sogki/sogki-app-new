@@ -1,17 +1,8 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Calendar,
-  Code,
-  Rocket,
-  Award,
-  Globe,
-  Zap,
-  Palette,
-  ExternalLink,
-} from 'lucide-react';
-import ShinyText from './ShinyText';
-import { sectionRevealTransition, sectionViewport, smoothEase } from '../lib/motionPresets';
+﻿import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, ExternalLink } from 'lucide-react';
+import { smoothEase } from '../lib/motionPresets';
+import { BayerWash } from './poster/BayerWash';
 
 type TimelineStatus =
   | 'live'
@@ -30,35 +21,17 @@ interface TimelineEvent {
   hoverDetail?: string;
   tech?: string[];
   url?: string;
-  icon: React.ReactNode;
-  color: string;
   status: TimelineStatus;
-  branch?: 'left' | 'right' | 'center';
 }
 
-const STATUS_META: Record<
-  TimelineStatus,
-  { label: string; className: string }
-> = {
-  live: { label: 'Live', className: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' },
-  'closed-beta': {
-    label: 'Closed Beta',
-    className: 'bg-amber-500/20 text-amber-200 border-amber-400/35',
-  },
-  'in-progress': {
-    label: 'In Progress',
-    className: 'bg-sky-500/20 text-sky-200 border-sky-400/30',
-  },
-  completed: {
-    label: 'Completed',
-    className: 'bg-purple-500/20 text-purple-200 border-purple-400/30',
-  },
-  offline: { label: 'Offline', className: 'bg-white/10 text-gray-400 border-white/15' },
-  ceased: { label: 'Ceased', className: 'bg-white/10 text-gray-500 border-white/10' },
-  milestone: {
-    label: 'Milestone',
-    className: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30',
-  },
+const STATUS_LABEL: Record<TimelineStatus, string> = {
+  live: 'Live',
+  'closed-beta': 'Closed Beta',
+  'in-progress': 'In Progress',
+  completed: 'Completed',
+  offline: 'Offline',
+  ceased: 'Ceased',
+  milestone: 'Milestone',
 };
 
 const events: TimelineEvent[] = [
@@ -66,15 +39,11 @@ const events: TimelineEvent[] = [
     year: '2026',
     title: 'ARCPedia',
     titleJp: 'ARCPedia',
-    description:
-      'Production Arc Raiders companion — events, maps, 480+ item database, raid planning.',
+    description: 'Production Arc Raiders companion — events, maps, 480+ item database, raid planning.',
     hoverDetail: 'Actively maintained in production with live game data.',
     tech: ['Next.js', 'PostgreSQL', 'Supabase', 'TypeScript'],
     url: 'https://arcraiders.50andbad.site',
-    icon: <Rocket size={20} />,
-    color: 'from-indigo-500 to-blue-500',
     status: 'live',
-    branch: 'left',
   },
   {
     year: '2026',
@@ -84,10 +53,7 @@ const events: TimelineEvent[] = [
     hoverDetail: 'Developer-facing API with rate limits and Discord login.',
     tech: ['TypeScript', 'REST', 'Discord OAuth'],
     url: 'https://api.50andbad.site',
-    icon: <Zap size={20} />,
-    color: 'from-pink-500 to-rose-500',
     status: 'live',
-    branch: 'right',
   },
   {
     year: '2025',
@@ -96,10 +62,7 @@ const events: TimelineEvent[] = [
     description: 'Creator VOD archive with admin tooling and polished discovery UX.',
     tech: ['Next.js', 'PostgreSQL', 'Supabase'],
     url: 'https://50andbad.site',
-    icon: <Globe size={20} />,
-    color: 'from-emerald-500 to-teal-500',
     status: 'completed',
-    branch: 'left',
   },
   {
     year: '2025',
@@ -109,10 +72,7 @@ const events: TimelineEvent[] = [
     hoverDetail: 'Passion project currently in closed beta.',
     tech: ['Next.js', 'PostgreSQL', 'TypeScript'],
     url: 'https://binderlytcg.com',
-    icon: <Award size={20} />,
-    color: 'from-amber-500 to-orange-600',
     status: 'closed-beta',
-    branch: 'right',
   },
   {
     year: '2025',
@@ -121,10 +81,7 @@ const events: TimelineEvent[] = [
     description: 'Full-stack role building rankings across web and mobile.',
     hoverDetail: 'Operations ceased due to funding at World Ranking Inc.',
     tech: ['React Native', 'Next.js', 'PostgreSQL'],
-    icon: <Globe size={20} />,
-    color: 'from-cyan-500 to-teal-500',
     status: 'ceased',
-    branch: 'left',
   },
   {
     year: '2025',
@@ -133,10 +90,7 @@ const events: TimelineEvent[] = [
     description: 'Aesthetic profile community that reached 200+ users.',
     hoverDetail: 'Site is no longer live — kept here as a shipping milestone.',
     tech: ['Next.js', 'PostgreSQL'],
-    icon: <Code size={20} />,
-    color: 'from-violet-500 to-purple-500',
     status: 'offline',
-    branch: 'right',
   },
   {
     year: '2025',
@@ -145,198 +99,168 @@ const events: TimelineEvent[] = [
     description: 'Client website — clean, responsive marketing agency presence.',
     tech: ['React', 'TypeScript', 'Framer Motion'],
     url: 'https://marlowmarketing.org',
-    icon: <Palette size={20} />,
-    color: 'from-orange-500 to-amber-500',
     status: 'completed',
-    branch: 'left',
   },
   {
     year: '2023',
     title: 'Full-Stack Journey',
     titleJp: 'フルスタックの旅',
     description: 'Deepened skills across React, Node, databases, and cloud deployment.',
-    icon: <Code size={20} />,
-    color: 'from-green-500 to-emerald-500',
     status: 'milestone',
-    branch: 'center',
   },
   {
     year: '2020',
     title: 'Started Development',
     titleJp: '開発を開始',
     description: 'Began building digital products — design-led, user-focused engineering.',
-    icon: <Calendar size={20} />,
-    color: 'from-yellow-500 to-orange-500',
     status: 'milestone',
-    branch: 'center',
   },
 ];
 
-function TimelineCard({
-  event,
-  align,
-}: {
-  event: TimelineEvent;
-  align: 'left' | 'right' | 'center';
-}) {
-  const [hovered, setHovered] = useState(false);
-  const status = STATUS_META[event.status];
-  const textAlign =
-    align === 'left' ? 'md:text-right' : align === 'right' ? 'md:text-left' : 'md:text-center';
-
-  return (
-    <motion.div
-      className={`relative overflow-hidden rounded-xl border border-white/10 bg-black/50 p-6 backdrop-blur-sm ${textAlign}`}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      whileHover={{ scale: 1.02, y: -4 }}
-      transition={{ duration: 0.2 }}
-    >
-      <div
-        className={`pointer-events-none absolute -inset-px rounded-xl bg-gradient-to-r opacity-0 transition-opacity duration-300 ${event.color} ${hovered ? 'opacity-25' : ''}`}
-      />
-
-      <div className="relative">
-        <div
-          className={`mb-3 flex flex-wrap items-center gap-2 ${align === 'left' ? 'md:justify-end' : align === 'center' ? 'justify-center' : ''}`}
-        >
-          <span
-            className={`rounded-full border px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider ${status.className}`}
-          >
-            {status.label}
-          </span>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r px-2.5 py-1 text-xs font-semibold text-white ${event.color}`}
-          >
-            {event.icon}
-            {event.year}
-          </span>
-        </div>
-
-        <h3 className="font-mono text-xl font-bold text-white">{event.title}</h3>
-        <p className="mt-1 text-sm text-purple-300/80">{event.titleJp}</p>
-        <p className="mt-3 text-sm leading-relaxed text-gray-300">{event.description}</p>
-
-        <AnimatePresence>
-          {hovered && (event.hoverDetail || event.tech?.length) && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              {event.hoverDetail && (
-                <p className="mt-3 text-xs leading-relaxed text-gray-400">{event.hoverDetail}</p>
-              )}
-              {event.tech && event.tech.length > 0 && (
-                <div
-                  className={`mt-3 flex flex-wrap gap-1.5 ${align === 'left' ? 'md:justify-end' : align === 'center' ? 'justify-center' : ''}`}
-                >
-                  {event.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-gray-300"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {event.url && event.status !== 'offline' && event.status !== 'ceased' && (
-          <a
-            href={event.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`mt-4 inline-flex items-center gap-1 text-xs text-purple-300 opacity-0 transition-opacity hover:text-purple-200 ${hovered ? 'opacity-100' : ''}`}
-          >
-            Visit <ExternalLink size={12} />
-          </a>
-        )}
-      </div>
-    </motion.div>
-  );
-}
+const filterBtn =
+  'inline-flex min-w-[4.5rem] items-center justify-center border border-mist/35 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors';
 
 export const Timeline: React.FC = () => {
+  const years = useMemo(
+    () => ['All', ...Array.from(new Set(events.map((event) => event.year)))],
+    []
+  );
+  const [yearFilter, setYearFilter] = useState('All');
+  const [activeKey, setActiveKey] = useState(`${events[0]!.year}-${events[0]!.title}`);
+
+  const filtered = useMemo(
+    () => (yearFilter === 'All' ? events : events.filter((event) => event.year === yearFilter)),
+    [yearFilter]
+  );
+
   return (
-    <section className="relative overflow-hidden px-6 py-20">
-      <div className="mx-auto max-w-6xl">
-        <motion.div
-          className="mb-16 text-center"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={sectionRevealTransition}
-          viewport={sectionViewport}
-        >
-          <h2 className="font-mono text-5xl font-bold md:text-6xl">
-            <ShinyText text="Journey" speed={3} />
-          </h2>
-          <p className="mb-2 mt-2 text-lg text-purple-300">旅路</p>
-          <p className="mx-auto max-w-2xl text-gray-400">
-            Projects shipped, paused, and milestones along the way — hover a card for more detail.
-          </p>
-        </motion.div>
+    <section className="relative px-5 pb-8 pt-12 sm:px-8 sm:pb-10 sm:pt-16">
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-sm opacity-25">
+        <BayerWash variant="corner" resolution={90} opacity={0.7} animate={false} />
+      </div>
 
-        <div className="relative">
-          <div className="absolute bottom-0 left-1/2 top-0 hidden w-px -translate-x-1/2 bg-gradient-to-b from-amber-500 via-purple-500 to-blue-500 md:block" />
-
-          <div className="space-y-14 md:space-y-16">
-            {events.map((event, index) => {
-              const isLeft = event.branch === 'left';
-              const isRight = event.branch === 'right';
-              const isCenter = event.branch === 'center' || (!isLeft && !isRight);
-
-              return (
-                <motion.div
-                  key={`${event.year}-${event.title}`}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: Math.min(index * 0.04, 0.25),
-                    ease: smoothEase,
-                  }}
-                  viewport={sectionViewport}
-                  className="relative"
-                >
-                  <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-12">
-                    {isLeft ? (
-                      <div className="md:col-span-5 md:pr-8">
-                        <TimelineCard event={event} align="left" />
-                      </div>
-                    ) : (
-                      <div className="hidden md:col-span-5 md:block" />
-                    )}
-
-                    <div className="flex justify-center md:col-span-2">
-                      <div
-                        className={`relative z-10 h-3 w-3 rounded-full bg-gradient-to-r shadow-lg ${event.color}`}
-                      >
-                        <span className="absolute inset-0 animate-ping rounded-full bg-white/40" />
-                      </div>
-                    </div>
-
-                    {isRight ? (
-                      <div className="md:col-span-5 md:pl-8">
-                        <TimelineCard event={event} align="right" />
-                      </div>
-                    ) : isCenter ? (
-                      <div className="md:col-span-10 md:col-start-2">
-                        <TimelineCard event={event} align="center" />
-                      </div>
-                    ) : (
-                      <div className="hidden md:col-span-5 md:block" />
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
+      <div className="relative mx-auto max-w-[1100px]">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-micro text-mist/80">01 / JOURNEY</p>
+          <div className="relative mx-auto mt-5 inline-block">
+            <span className="font-jp-stamp pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-base tracking-[0.18em] text-[#5b21b6] sm:text-lg">
+              旅路
+            </span>
+            <h2 className="font-display relative text-4xl leading-[0.9] text-ink sm:text-5xl md:text-6xl">
+              Journey
+            </h2>
           </div>
+          <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
+            Projects shipped, paused, and milestones along the way. Select an entry to open the detail.
+          </p>
         </div>
+
+        <div
+          className="mt-10 flex flex-wrap items-center justify-center gap-2"
+          role="tablist"
+          aria-label="Filter by year"
+        >
+          {years.map((year) => {
+            const selected = yearFilter === year;
+            return (
+              <button
+                key={year}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setYearFilter(year)}
+                className={`${filterBtn} ${
+                  selected
+                    ? 'border-mist bg-panel text-ink'
+                    : 'bg-void text-white/60 hover:border-mist hover:text-ink'
+                }`}
+              >
+                {year}
+              </button>
+            );
+          })}
+        </div>
+
+        <ol className="mt-10 border-t border-mist/25">
+          {filtered.map((event, index) => {
+            const key = `${event.year}-${event.title}`;
+            const open = activeKey === key;
+            const canVisit =
+              Boolean(event.url) && event.status !== 'offline' && event.status !== 'ceased';
+
+            return (
+              <li key={key} className="border-b border-mist/20">
+                <button
+                  type="button"
+                  onClick={() => setActiveKey(open ? '' : key)}
+                  onMouseEnter={() => setActiveKey(key)}
+                  className={`grid w-full grid-cols-[4.5rem_minmax(0,1fr)_1.5rem] items-start gap-4 px-4 py-5 text-left transition-colors sm:grid-cols-[5.5rem_minmax(0,1fr)_1.75rem] sm:gap-6 sm:px-5 ${
+                    open ? 'bg-panel' : 'bg-void hover:bg-panel'
+                  }`}
+                  aria-expanded={open}
+                >
+                  <p className="font-mono text-sm tabular-nums text-mist">{event.year}</p>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-mono text-[10px] text-white/40">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="font-display text-xl text-ink sm:text-2xl">{event.title}</h3>
+                      <span className="chip">{STATUS_LABEL[event.status]}</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-white/70">{event.description}</p>
+                  </div>
+                  <ChevronDown
+                    size={18}
+                    strokeWidth={2.25}
+                    className={`mt-1 justify-self-end text-mist/70 transition-transform ${open ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      key={`${key}-detail`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: smoothEase }}
+                      className="overflow-hidden"
+                    >
+                      <div className="bg-panel px-4 pb-5 pt-1 sm:px-5 sm:pl-[calc(5.5rem+1.5rem)]">
+                        {event.hoverDetail && (
+                          <p className="border-l border-mist/40 pl-4 text-sm leading-relaxed text-white/75">
+                            {event.hoverDetail}
+                          </p>
+                        )}
+                        {event.tech && event.tech.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {event.tech.map((tech) => (
+                              <span key={tech} className="chip">
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {canVisit && (
+                          <a
+                            href={event.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-solid mt-4 h-11 px-4 text-sm"
+                          >
+                            Visit site
+                            <ExternalLink size={16} strokeWidth={2.25} />
+                          </a>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

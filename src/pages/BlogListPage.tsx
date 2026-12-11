@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
 import { fetchBlogs, type Blog } from '../lib/siteData';
-import ShinyText from '../components/ShinyText';
-import { ArrowRight, Calendar, FileText } from 'lucide-react';
+import { BayerWash } from '../components/poster/BayerWash';
+import { LoadingBlock } from '../components/poster/LoadingBlock';
+
+function formatDate(iso: string | null) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
 
 export function BlogListPage() {
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -16,94 +25,80 @@ export function BlogListPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <section className="relative py-24 px-4 sm:px-6 min-h-[60vh]">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="w-10 h-10 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-6" />
-          <p className="text-gray-400">Loading posts...</p>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="relative py-16 sm:py-24 px-4 sm:px-6 min-h-screen">
-      <div className="max-w-3xl mx-auto">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4 font-mono">
-            <ShinyText text="Blog" speed={3} />
-          </h1>
-          <p className="text-purple-300 text-base sm:text-lg mb-2">ブログ</p>
-          <p className="text-gray-400 text-sm sm:text-base max-w-2xl mx-auto px-4">
-            Thoughts on engineering, design, and building products.
-          </p>
-        </motion.div>
+    <section className="relative z-20 min-h-screen overflow-hidden bg-void px-5 pb-16 pt-24 sm:px-8">
+      <div className="pointer-events-none absolute -right-10 top-16 h-[42vmin] w-[42vmin] opacity-55">
+        <BayerWash variant="corner" resolution={100} opacity={0.8} />
+      </div>
+      <div className="pointer-events-none absolute -bottom-16 -left-12 h-[36vmin] w-[36vmin] scale-[-1] opacity-40">
+        <BayerWash variant="corner" resolution={90} opacity={0.75} />
+      </div>
 
-        {blogs.length === 0 ? (
-          <motion.div
-            className="text-center py-16 rounded-xl border border-white/10 bg-white/5"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
-            <FileText className="mx-auto text-gray-500 mb-4" size={48} />
-            <p className="text-gray-400">No posts yet. Check back soon.</p>
-          </motion.div>
+      <div className="relative mx-auto max-w-[1100px]">
+        <Link to="/" className="btn-ghost mb-10 inline-flex items-center gap-2">
+          <ArrowLeft size={16} strokeWidth={2.25} />
+          Back home
+        </Link>
+
+        <header className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="font-micro text-mist/80">01 / BLOG</p>
+          <div className="relative mx-auto mt-5 inline-block">
+            <span className="font-jp-stamp pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-base tracking-[0.18em] text-[#5b21b6] sm:text-lg">
+              ブログ
+            </span>
+            <h1 className="font-display relative text-4xl leading-[0.9] text-ink sm:text-5xl md:text-6xl">
+              Blog
+            </h1>
+          </div>
+          <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
+            Notes on engineering, design, and the products in between.
+          </p>
+        </header>
+
+        {loading ? (
+          <LoadingBlock label="Loading posts…" />
+        ) : blogs.length === 0 ? (
+          <div className="border border-mist/30 bg-void px-6 py-16 text-center">
+            <FileText className="mx-auto mb-4 text-mist" size={28} strokeWidth={2.25} />
+            <p className="font-display text-2xl text-ink">No posts yet</p>
+            <p className="mt-2 text-sm text-white/55">Check back when the next note is up.</p>
+          </div>
         ) : (
-          <div className="space-y-6">
-            {blogs.map((blog, i) => (
-              <motion.article
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {blogs.map((blog, index) => (
+              <Link
                 key={blog.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
+                to={`/blog/${blog.slug}`}
+                className="group flex h-full flex-col border border-mist/30 bg-void transition-colors hover:bg-panel"
               >
-                <Link
-                  to={`/blog/${blog.slug}`}
-                  className="block group p-6 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-purple-400/30 transition-all duration-200"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                    {blog.preview_image_url && (
-                      <div className="sm:w-40 sm:shrink-0 rounded-lg overflow-hidden border border-white/10">
-                        <img
-                          src={blog.preview_image_url}
-                          alt=""
-                          className="w-full h-28 object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <h2 className="text-xl font-semibold text-white font-mono group-hover:text-purple-300 transition-colors">
-                        {blog.title}
-                      </h2>
-                      {blog.excerpt && (
-                        <p className="text-gray-400 text-sm mt-2 line-clamp-2">
-                          {blog.excerpt}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-3 mt-3 text-xs text-gray-500">
-                        <span className="flex items-center gap-1">
-                          <Calendar size={12} />
-                          {new Date(blog.published_at!).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric',
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                    <ArrowRight
-                      className="shrink-0 text-gray-500 group-hover:text-purple-400 group-hover:translate-x-1 transition-all"
-                      size={20}
+                {blog.preview_image_url && (
+                  <div className="border-b border-mist/20 bg-[#090812]">
+                    <img
+                      src={blog.preview_image_url}
+                      alt=""
+                      className="aspect-[16/10] w-full object-cover"
                     />
                   </div>
-                </Link>
-              </motion.article>
+                )}
+                <div className="flex flex-1 flex-col px-5 py-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                      {formatDate(blog.published_at)}
+                    </p>
+                    <span className="font-mono text-[10px] text-white/40">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <h2 className="font-display mt-3 text-2xl leading-tight text-ink">{blog.title}</h2>
+                  {blog.excerpt && (
+                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/65">{blog.excerpt}</p>
+                  )}
+                  <span className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-mist">
+                    Read
+                    <ArrowRight size={16} strokeWidth={2.25} />
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         )}

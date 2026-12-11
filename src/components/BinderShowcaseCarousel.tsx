@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { BinderShowcaseImage } from '../lib/siteData';
 import { smoothEase } from '../lib/motionPresets';
@@ -24,20 +24,20 @@ export const BinderShowcaseCarousel: React.FC<BinderShowcaseCarouselProps> = ({ 
   const go = useCallback(
     (delta: number) => {
       if (count <= 1) return;
-      setIndex((i) => (i + delta + count) % count);
+      setIndex((currentIndex) => (currentIndex + delta + count) % count);
     },
     [count]
   );
 
   useEffect(() => {
     if (count <= 1 || paused) return;
-    const t = window.setInterval(() => {
-      setIndex((i) => (i + 1) % count);
+    const timer = window.setInterval(() => {
+      setIndex((currentIndex) => (currentIndex + 1) % count);
     }, 5500);
-    return () => window.clearInterval(t);
+    return () => window.clearInterval(timer);
   }, [count, paused]);
 
-  const imageIds = useMemo(() => images.map((i) => i.id).join(','), [images]);
+  const imageIds = useMemo(() => images.map((image) => image.id).join(','), [images]);
   useEffect(() => {
     setIndex(0);
   }, [imageIds]);
@@ -46,11 +46,11 @@ export const BinderShowcaseCarousel: React.FC<BinderShowcaseCarouselProps> = ({ 
 
   if (count === 1 && current) {
     return (
-      <div className="relative w-full max-w-lg mx-auto rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-black/25 p-3 sm:p-4">
+      <div className="mx-auto w-full max-w-lg border border-mist/30 bg-[#090812] p-3">
         <img
           src={current.public_url}
           alt={alt}
-          className="w-full rounded-xl object-contain mx-auto"
+          className="mx-auto w-full object-contain"
           style={{ maxHeight: MAX_MAIN_H }}
           loading="lazy"
         />
@@ -60,15 +60,15 @@ export const BinderShowcaseCarousel: React.FC<BinderShowcaseCarouselProps> = ({ 
 
   return (
     <div
-      className="relative w-full select-none outline-none rounded-2xl focus-visible:ring-2 focus-visible:ring-fuchsia-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0f]"
+      className="relative w-full select-none outline-none"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
           go(-1);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
           go(1);
         }
       }}
@@ -77,36 +77,26 @@ export const BinderShowcaseCarousel: React.FC<BinderShowcaseCarouselProps> = ({ 
       aria-label={alt}
       tabIndex={0}
     >
-      <div className="relative rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] via-violet-950/20 to-black/35 px-2 py-6 sm:px-4 sm:py-8 overflow-hidden">
-        <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
-          {/* Previous slide — dimmed peek */}
+      <div className="overflow-hidden border border-mist/30 bg-[#090812] px-3 py-6 sm:px-5 sm:py-8">
+        <div className="flex items-center justify-center gap-3 sm:gap-5">
           <button
             type="button"
             onClick={() => go(-1)}
-            className="group relative shrink-0 w-[18%] sm:w-[20%] max-w-[140px] min-w-[64px] rounded-xl overflow-hidden border border-white/10 shadow-lg shadow-black/30 transition-transform duration-300 hover:scale-[1.03] hover:border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/60"
+            className="relative w-[18%] min-w-[72px] max-w-[140px] shrink-0 overflow-hidden border border-mist/25"
             aria-label="Previous image"
           >
             <img
               src={images[prevIdx].public_url}
               alt=""
-              className="w-full aspect-[3/4] object-cover object-center scale-110 opacity-[0.38] group-hover:opacity-[0.52] transition-opacity duration-300"
-              style={{ filter: 'brightness(0.75) saturate(0.85)' }}
+              className="aspect-[3/4] w-full object-cover opacity-50"
               loading="lazy"
             />
-            <div
-              className="absolute inset-0 pointer-events-none bg-gradient-to-r from-black/55 via-black/25 to-transparent"
-              aria-hidden
-            />
-            <span
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none drop-shadow-md"
-              aria-hidden
-            >
-              <ChevronLeft size={20} strokeWidth={2.5} />
+            <span className="absolute left-1/2 top-1/2 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-mist bg-void text-ink">
+              <ChevronLeft size={22} strokeWidth={2.25} />
             </span>
           </button>
 
-          {/* Main slide */}
-          <div className="relative z-[1] flex-1 min-w-0 flex justify-center items-center max-w-[min(100%,440px)]">
+          <div className="relative z-[1] flex min-w-0 max-w-[min(100%,440px)] flex-1 items-center justify-center">
             <AnimatePresence mode="wait" initial={false}>
               {current && (
                 <motion.img
@@ -114,56 +104,51 @@ export const BinderShowcaseCarousel: React.FC<BinderShowcaseCarouselProps> = ({ 
                   src={current.public_url}
                   alt={alt}
                   loading="lazy"
-                  className="w-full rounded-xl object-contain shadow-2xl shadow-black/40 ring-1 ring-white/15"
+                  className="w-full border border-mist/20 object-contain"
                   style={{ maxHeight: MAX_MAIN_H }}
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.4, ease: smoothEase }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3, ease: smoothEase }}
                 />
               )}
             </AnimatePresence>
           </div>
 
-          {/* Next slide — dimmed peek */}
           <button
             type="button"
             onClick={() => go(1)}
-            className="group relative shrink-0 w-[18%] sm:w-[20%] max-w-[140px] min-w-[64px] rounded-xl overflow-hidden border border-white/10 shadow-lg shadow-black/30 transition-transform duration-300 hover:scale-[1.03] hover:border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/60"
+            className="relative w-[18%] min-w-[64px] max-w-[140px] shrink-0 overflow-hidden border border-mist/20"
             aria-label="Next image"
           >
             <img
               src={images[nextIdx].public_url}
               alt=""
-              className="w-full aspect-[3/4] object-cover object-center scale-110 opacity-[0.38] group-hover:opacity-[0.52] transition-opacity duration-300"
-              style={{ filter: 'brightness(0.75) saturate(0.85)' }}
+              className="aspect-[3/4] w-full object-cover opacity-50"
               loading="lazy"
             />
-            <div
-              className="absolute inset-0 pointer-events-none bg-gradient-to-l from-black/55 via-black/25 to-transparent"
-              aria-hidden
-            />
-            <span
-              className="absolute left-1.5 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none drop-shadow-md"
-              aria-hidden
-            >
-              <ChevronRight size={20} strokeWidth={2.5} />
+            <span className="absolute left-1/2 top-1/2 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-mist bg-void text-ink">
+              <ChevronRight size={22} strokeWidth={2.25} />
             </span>
           </button>
         </div>
 
-        <div className="mt-5 flex justify-center gap-2 z-10 relative">
-          {images.map((img, i) => (
+        <div className="mt-5 flex justify-center gap-2">
+          {images.map((image, imageIndex) => (
             <button
-              key={img.id}
+              key={image.id}
               type="button"
-              onClick={() => setIndex(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === safeIndex ? 'w-6 bg-fuchsia-400' : 'w-2 bg-white/35 hover:bg-white/55'
-              }`}
-              aria-label={`Image ${i + 1} of ${count}`}
-              aria-current={i === safeIndex}
-            />
+              onClick={() => setIndex(imageIndex)}
+              className="inline-flex h-8 items-center px-0.5"
+              aria-label={`Image ${imageIndex + 1} of ${count}`}
+              aria-current={imageIndex === safeIndex}
+            >
+              <span
+                className={`block h-2 border border-mist/40 ${
+                  imageIndex === safeIndex ? 'w-8 bg-pulse' : 'w-2 bg-void'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

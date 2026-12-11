@@ -44,6 +44,15 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   ceased: 'Ceased',
 };
 
+/** Desaturated status colors — badges only. */
+export const PROJECT_STATUS_COLORS: Record<ProjectStatus, string> = {
+  live: 'text-emerald-500/80',
+  closed_beta: 'text-amber-400/75',
+  in_development: 'text-sky-400/70',
+  offline: 'text-zinc-500',
+  ceased: 'text-rose-400/65',
+};
+
 export function projectAccent(project: Pick<Project, 'accent_color' | 'color'>): string {
   return project.accent_color ?? project.color ?? 'from-purple-500 to-indigo-500';
 }

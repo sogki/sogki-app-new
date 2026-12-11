@@ -1,15 +1,17 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Github, Twitter, ArrowUpRight } from 'lucide-react';
+﻿import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { projectHref } from '../lib/siteData';
-import { getMotionAwareScrollBehavior } from '../utils/motion';
+import { BayerWash } from './poster/BayerWash';
+import { socialIcon } from './socialIcons';
 
-const ICON_MAP: Record<string, React.ReactNode> = {
-  github: <Github size={18} />,
-  twitter: <Twitter size={18} />,
-  x: <Twitter size={18} />,
+const WORK_BLURBS: Record<string, string> = {
+  'Binderly TCG': 'Pokémon collection platform — closed beta',
+  '50andBad': 'Live community product',
+  ARCPedia: 'Arc Raiders companion tooling',
 };
+
+const btnSize = 'inline-flex h-11 items-center justify-center gap-2 px-4 text-sm';
 
 export const Footer: React.FC = () => {
   const { socialLinks, footerConfig, projects, isLoading } = useSiteData();
@@ -32,143 +34,148 @@ export const Footer: React.FC = () => {
     const href = match ? projectHref(match) : null;
     return {
       name: item.name,
+      blurb: WORK_BLURBS[item.name] ?? match?.tagline ?? match?.description ?? '',
       href: href ?? (match?.demo || '#'),
       internal: Boolean(href),
     };
   });
 
-  const quickLinks = footerConfig?.quick_links ?? [];
-  const tagline = footerConfig?.tagline ?? 'Engineer, designer, builder.';
+  const tagline =
+    footerConfig?.tagline?.trim() ||
+    'Software engineer & designer building tools for collectors, gamers, and communities.';
   const year = new Date().getFullYear();
 
-  const scrollToTop = () => {
-    const behavior = getMotionAwareScrollBehavior();
-    window.scrollTo({ top: 0, behavior });
-  };
+  const destinations = [
+    { name: 'About', href: '/about', note: 'Journey & stack', internal: true },
+    { name: 'Projects', href: '/projects', note: 'Full archive', internal: true },
+    { name: 'Graphic design', href: '/graphic-design', note: 'Visual work', internal: true },
+    { name: 'Contact', href: '/#contact', note: 'Send a message', internal: false },
+  ];
 
   if (isLoading) {
     return (
-      <footer className="relative z-20 mt-16">
-        <div className="mx-auto max-w-6xl px-6 py-12 text-center">
-          <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-purple-500 border-t-transparent" />
+      <footer className="relative z-20 overflow-hidden bg-void">
+        <div className="mx-auto max-w-[1400px] px-6 py-12">
+          <div className="h-3 w-3 bg-pulse" />
         </div>
       </footer>
     );
   }
 
   return (
-    <footer className="relative z-20 mt-20">
-      <div className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-purple-500/40 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-purple-500/[0.06] to-transparent" />
+    <footer className="relative z-20 -mt-8 overflow-hidden bg-void pt-8">
+      {/* Dither sits under content; void scrim keeps type readable */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] min-h-[200px]">
+        <BayerWash variant="footer" resolution={150} opacity={0.88} />
+        <div className="absolute inset-0 bg-gradient-to-t from-void/20 via-void/55 to-void" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 90% at 50% 100%, rgba(7,6,12,0.82) 0%, transparent 70%)',
+          }}
+        />
+      </div>
 
-      <div className="relative mx-auto max-w-6xl px-6 pb-10 pt-14">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <h2 className="font-mono text-2xl font-bold text-white">Sogki</h2>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-gray-400">{tagline}</p>
-            <div className="mt-5 flex gap-2">
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 pb-12 pt-6 sm:px-8 sm:pb-14">
+        <div className="grid items-start gap-12 md:grid-cols-12 md:gap-8 lg:gap-12">
+          <div className="flex flex-col md:col-span-5">
+            <h2 className="font-display text-4xl leading-none text-ink sm:text-5xl">Sogki</h2>
+            <p className="font-jp mt-3 text-sm tracking-[0.14em] text-mist">創る · 作る · 届ける</p>
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-white/85">{tagline}</p>
+            <div className="mt-auto flex flex-wrap gap-2 pt-8">
               {socialLinks.map((social) => (
                 <a
                   key={social.platform}
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg border border-white/10 bg-white/[0.04] p-2.5 text-gray-400 transition hover:border-purple-400/40 hover:text-purple-300"
+                  className={`btn-ghost ${btnSize} capitalize`}
                   aria-label={social.platform}
                 >
-                  {ICON_MAP[social.platform.toLowerCase()] ?? <Github size={18} />}
+                  {socialIcon(social.platform, 18)}
+                  <span>{social.platform}</span>
                 </a>
               ))}
+              <a href="/#contact" className={`btn-solid ${btnSize}`}>
+                Get in touch
+              </a>
             </div>
           </div>
 
-          <div className="md:col-span-4">
-            <p className="mb-3 font-mono text-xs uppercase tracking-wider text-gray-500">Work</p>
-            <ul className="space-y-2">
+          <div className="flex flex-col md:col-span-4">
+            <p className="font-micro mb-5 text-mist">Selected work</p>
+            <ul className="flex flex-1 flex-col gap-5">
               {workLinks.map((item) => {
-                const label = (
-                  <span className="text-sm text-gray-300 transition hover:text-white">{item.name}</span>
+                const body = (
+                  <>
+                    <span className="inline-flex items-center gap-2 text-base text-ink group-hover:text-mist">
+                      {item.name}
+                      <ArrowUpRight
+                        size={16}
+                        strokeWidth={2.25}
+                        className="text-mist/60 group-hover:text-mist"
+                      />
+                    </span>
+                    {item.blurb ? (
+                      <span className="mt-1 block text-sm text-white/65">{item.blurb}</span>
+                    ) : null}
+                  </>
                 );
                 return (
                   <li key={item.name}>
                     {item.internal && item.href !== '#' ? (
-                      <Link to={item.href} className="group inline-flex items-center gap-1">
-                        {label}
-                        <ArrowUpRight
-                          size={12}
-                          className="text-gray-600 opacity-0 transition group-hover:text-purple-400 group-hover:opacity-100"
-                        />
+                      <Link to={item.href} className="group block">
+                        {body}
                       </Link>
                     ) : item.href !== '#' ? (
                       <a
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-1"
+                        className="group block"
                       >
-                        {label}
-                        <ArrowUpRight
-                          size={12}
-                          className="text-gray-600 opacity-0 transition group-hover:text-purple-400 group-hover:opacity-100"
-                        />
+                        {body}
                       </a>
                     ) : (
-                      label
+                      <div>{body}</div>
                     )}
                   </li>
                 );
               })}
-              <li>
-                <Link to="/projects" className="text-sm text-purple-400 hover:text-purple-300">
-                  All projects →
-                </Link>
-              </li>
             </ul>
+            <div className="pt-8">
+              <Link to="/projects" className={`btn-ghost ${btnSize}`}>
+                All projects
+              </Link>
+            </div>
           </div>
 
-          <div className="md:col-span-4">
-            <p className="mb-3 font-mono text-xs uppercase tracking-wider text-gray-500">Explore</p>
-            <ul className="space-y-2">
-              {quickLinks.map((link) => (
+          <div className="flex flex-col md:col-span-3">
+            <p className="font-micro mb-5 text-mist">Navigate</p>
+            <ul className="flex flex-col gap-5">
+              {destinations.map((link) => (
                 <li key={link.name}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-gray-300 transition hover:text-white"
-                  >
-                    {link.name}
-                  </a>
+                  {link.internal ? (
+                    <Link to={link.href} className="group block">
+                      <span className="text-base text-ink group-hover:text-mist">{link.name}</span>
+                      <span className="mt-1 block text-sm text-white/60">{link.note}</span>
+                    </Link>
+                  ) : (
+                    <a href={link.href} className="group block">
+                      <span className="text-base text-ink group-hover:text-mist">{link.name}</span>
+                      <span className="mt-1 block text-sm text-white/60">{link.note}</span>
+                    </a>
+                  )}
                 </li>
               ))}
-              <li>
-                <Link to="/about" className="text-sm text-gray-300 transition hover:text-white">
-                  Journey & stack
-                </Link>
-              </li>
-              <li>
-                <Link to="/graphic-design" className="text-sm text-gray-300 transition hover:text-white">
-                  Graphic design
-                </Link>
-              </li>
-              <li>
-                <a href="/#contact" className="text-sm text-gray-300 transition hover:text-white">
-                  Contact
-                </a>
-              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 sm:flex-row">
-          <p className="font-mono text-xs text-gray-600">© {year} Sogki</p>
-          <motion.button
-            type="button"
-            onClick={scrollToTop}
-            className="inline-flex items-center gap-1 font-mono text-xs text-gray-500 transition hover:text-purple-400"
-            whileHover={{ y: -2 }}
-          >
-            <ArrowUpRight size={14} />
-            Back to top
-          </motion.button>
+        <div className="mt-14 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+          <p className="text-base font-medium text-ink sm:text-lg">© {year} Sogki</p>
+          <p className="text-sm text-white/70">Engineered & designed in the open.</p>
         </div>
       </div>
     </footer>

@@ -1,141 +1,218 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import ShinyText from './ShinyText';
-import { Palette, Layers, Sparkles, ArrowRight } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight, Layers, Palette, Sparkles } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { getString } from '../lib/siteContent';
-import { sectionRevealTransition, sectionViewport, smoothEase } from '../lib/motionPresets';
+import { clipReveal, sectionViewport, smoothEase } from '../lib/motionPresets';
+import { BayerWash } from './poster/BayerWash';
 
 const focusAreas = [
   {
     id: 'binderly',
-    icon: <Sparkles size={22} />,
+    icon: <Sparkles size={18} />,
     title: 'Building Binderly',
-    titleJp: 'Binderlyを構築中',
     body: 'My passion project — a Pokémon TCG home for binders, pricing, and collection care. Closed beta.',
-    accent: 'from-amber-500/20 to-orange-600/10 border-amber-400/25',
-    glow: 'group-hover:shadow-amber-500/10',
+    meta: ['Closed beta', 'TCG', 'Collectors'],
   },
   {
     id: 'arcpedia',
-    icon: <Layers size={22} />,
+    icon: <Layers size={18} />,
     title: 'Shipping ARCPedia',
-    titleJp: 'ARCPediaを運用中',
     body: 'Live companion tooling for Arc Raiders — maps, items, events, and the workflows players actually need.',
-    accent: 'from-indigo-500/20 to-blue-500/10 border-indigo-400/25',
-    glow: 'group-hover:shadow-indigo-500/10',
+    meta: ['Live', 'Maps', 'Raid intel'],
   },
   {
     id: 'craft',
-    icon: <Palette size={22} />,
+    icon: <Palette size={18} />,
     title: 'Design & Frontend',
-    titleJp: 'デザインとフロントエンド',
     body: 'Interfaces with personality — branded UI, motion, and graphic design work alongside code.',
-    accent: 'from-purple-500/20 to-indigo-500/10 border-purple-400/25',
-    glow: 'group-hover:shadow-purple-500/10',
+    meta: ['UI systems', 'Motion', 'Brand'],
   },
 ];
 
 export const About: React.FC = () => {
   const { siteContent } = useSiteData();
   const [activeId, setActiveId] = useState(focusAreas[0]!.id);
-  const active = focusAreas.find((f) => f.id === activeId) ?? focusAreas[0]!;
+  const [paused, setPaused] = useState(false);
+  const activeIndex = focusAreas.findIndex((item) => item.id === activeId);
+  const active = focusAreas[activeIndex] ?? focusAreas[0]!;
+  const jp = getString(siteContent, 'about.section_title_jp', '私について');
+
+  useEffect(() => {
+    if (paused) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const timer = window.setInterval(() => {
+      setActiveId((current) => {
+        const index = focusAreas.findIndex((item) => item.id === current);
+        const next = focusAreas[(index + 1) % focusAreas.length]!;
+        return next.id;
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const select = (id: string) => {
+    setActiveId(id);
+    setPaused(true);
+  };
+
+  const step = (delta: number) => {
+    const next = focusAreas[(activeIndex + delta + focusAreas.length) % focusAreas.length]!;
+    select(next.id);
+  };
 
   return (
-    <section className="relative bg-transparent px-4 py-12 sm:px-6 sm:py-16 md:py-20">
-      <div className="mx-auto max-w-7xl">
-        <motion.div
-          className="mb-10 text-center sm:mb-12"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={sectionRevealTransition}
-          viewport={sectionViewport}
-        >
-          <h2 className="mb-3 font-mono text-3xl font-bold sm:text-4xl md:text-5xl lg:text-6xl">
-            <ShinyText text={getString(siteContent, 'about.section_title', 'About Me')} speed={3} />
-          </h2>
-          <p className="text-base text-purple-300 sm:text-lg">
-            {getString(siteContent, 'about.section_title_jp', '私について')}
-          </p>
-        </motion.div>
+    <section className="relative overflow-hidden py-20 sm:py-28">
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-md opacity-30 lg:opacity-40">
+        <BayerWash variant="corner" resolution={120} opacity={0.75} />
+      </div>
 
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-14">
-          <motion.div
-            className="space-y-5 text-base leading-relaxed text-gray-300 sm:text-lg"
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.64, delay: 0.06, ease: smoothEase }}
-            viewport={sectionViewport}
-          >
+      <div className="relative mx-auto grid max-w-[1400px] grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-16">
+        <div className="hidden lg:block">
+          <p className="section-rail sticky top-32 text-sm text-mist">{jp}</p>
+        </div>
+
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={sectionViewport}
+          variants={clipReveal}
+        >
+          <p className="font-jp text-base text-mist lg:hidden">{jp}</p>
+          <p className="font-micro mt-2 text-mist/80">02 / ABOUT</p>
+          <h2 className="font-display mt-3 text-5xl text-ink sm:text-6xl md:text-7xl">
+            {getString(siteContent, 'about.section_title', 'About Me')}
+          </h2>
+
+          <div className="mt-8 max-w-xl space-y-5 text-base leading-relaxed text-white/75 sm:text-lg">
             <p>
-              I'm Sogki — or just Jay. I'm a software engineer and designer who gets restless
-              unless I'm building something I actually care about.
+              I'm Sogki — or just Jay. I'm a software engineer and designer who gets restless unless
+              I'm building something I actually care about.
             </p>
             <p>
               I grew up between games, collecting, and online communities, so that's where my work
-              naturally lands. I like products with taste — sharp UI, clear purpose, and enough
-              depth that people come back.
+              naturally lands. I like products with taste — sharp UI, clear purpose, and enough depth
+              that people come back.
             </p>
             <p>
               The through-line is ARCPedia, Binderly, and RankTheGlobe: different chapters, same
               instinct to ship tools for players, collectors, and crowds that need something better
               than a spreadsheet.
             </p>
-            <Link
-              to="/about"
-              className="inline-flex items-center gap-2 text-sm font-medium text-purple-300 transition hover:text-purple-200"
-            >
+            <Link to="/about" className="btn-ghost mt-2 inline-flex items-center gap-2">
               Full journey & stack
               <ArrowRight size={14} />
             </Link>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.64, delay: 0.1, ease: smoothEase }}
-            viewport={sectionViewport}
-          >
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-purple-300/70">
-              Current focus
-            </p>
+        <div
+          className="relative z-10 border border-mist/25 bg-void/95 p-4 sm:p-5 lg:pt-6"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="font-micro text-[#ddd6fe]">Current focus</p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                className="inline-flex h-9 w-9 items-center justify-center border border-mist/40 bg-panel text-ink hover:border-mist hover:text-mist"
+                aria-label="Previous focus"
+              >
+                <ChevronLeft size={18} strokeWidth={2.25} />
+              </button>
+              <span className="font-micro text-white/80">
+                {String(activeIndex + 1).padStart(2, '0')} / {String(focusAreas.length).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                className="inline-flex h-9 w-9 items-center justify-center border border-mist/40 bg-panel text-ink hover:border-mist hover:text-mist"
+                aria-label="Next focus"
+              >
+                <ChevronRight size={18} strokeWidth={2.25} />
+              </button>
+            </div>
+          </div>
 
-            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              {focusAreas.map((area) => (
+          <div className="flex flex-col gap-1 border-l border-mist/40" role="tablist" aria-label="Current focus">
+            {focusAreas.map((area, index) => {
+              const selected = activeId === area.id;
+              return (
                 <button
                   key={area.id}
                   type="button"
-                  onClick={() => setActiveId(area.id)}
-                  className={`rounded-lg border px-3 py-2 text-left text-sm transition ${
-                    activeId === area.id
-                      ? 'border-purple-400/50 bg-purple-500/15 text-white'
-                      : 'border-white/10 bg-white/[0.03] text-gray-400 hover:border-white/20'
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => select(area.id)}
+                  onMouseEnter={() => setActiveId(area.id)}
+                  className={`relative -ml-px border-l-2 px-4 py-3.5 text-left transition-colors ${
+                    selected
+                      ? 'border-mist bg-[#161222] text-ink'
+                      : 'border-transparent text-white/75 hover:border-mist/60 hover:bg-[#120f1c] hover:text-ink'
                   }`}
                 >
-                  {area.title}
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-medium text-ink">{area.title}</span>
+                    <span className="font-micro text-white/65">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                  </span>
+                  {selected && (
+                    <motion.span
+                      layoutId="about-focus-bar"
+                      className="absolute inset-y-0 left-0 w-0.5 bg-pulse"
+                      transition={{ duration: 0.28, ease: smoothEase }}
+                    />
+                  )}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
 
+          <div className="mt-3 h-0.5 overflow-hidden bg-mist/15">
+            <motion.div
+              key={`${active.id}-${paused ? 'paused' : 'run'}`}
+              className="h-full bg-pulse"
+              initial={{ width: '0%' }}
+              animate={{ width: '100%' }}
+              transition={paused ? { duration: 0 } : { duration: 4.2, ease: 'linear' }}
+            />
+          </div>
+
+          <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-6 shadow-xl transition-shadow ${active.accent} ${active.glow}`}
+              role="tabpanel"
+              initial={{ opacity: 0, y: 12, clipPath: 'inset(8% 0 0 0)' }}
+              animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
+              exit={{ opacity: 0, y: -8, clipPath: 'inset(0 0 12% 0)' }}
+              transition={{ duration: 0.32, ease: smoothEase }}
+              className="mt-5 border border-mist/35 bg-panel p-5 sm:p-6"
             >
-              <div className="mb-3 flex items-center gap-3 text-purple-200">
-                <span className="rounded-lg border border-white/10 bg-black/30 p-2">
-                  {active.icon}
-                </span>
+              <div className="mb-4 flex items-center gap-3">
+                <span className="border border-mist/40 bg-void p-2.5 text-mist">{active.icon}</span>
                 <div>
-                  <h3 className="font-mono text-lg font-semibold text-white">{active.title}</h3>
-                  <p className="text-xs text-purple-300/80">{active.titleJp}</p>
+                  <h3 className="font-display text-xl text-ink sm:text-2xl">{active.title}</h3>
                 </div>
               </div>
-              <p className="text-sm leading-relaxed text-gray-300">{active.body}</p>
+              <p className="text-sm leading-relaxed text-white/85 sm:text-base">{active.body}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {active.meta.map((tag) => (
+                  <span key={tag} className="chip">
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </motion.div>
-          </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

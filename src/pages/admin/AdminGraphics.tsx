@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { adminApi } from '../../lib/adminApi';
 import { useAdminToast } from '../../context/AdminToastContext';
 import AdminPageLayout from './AdminPageLayout';
-import { Plus, Pencil, Trash2, X, ChevronDown, ChevronRight } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, ChevronDown, ChevronRight, Upload, Loader2 } from 'lucide-react';
 
 type Collection = { id: string; client: string; summary: string; sort_order: number };
 type Asset = {
@@ -28,6 +28,35 @@ export default function AdminGraphics() {
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
+  const [uploadingCollectionId, setUploadingCollectionId] = useState<string | null>(null);
+
+  const uploadIntoCollection = async (collection: Collection, list: FileList | null) => {
+    if (!list?.length) return;
+    setUploadingCollectionId(collection.id);
+    setExpanded((prev) => new Set(prev).add(collection.id));
+    try {
+      const uploaded: string[] = [];
+      for (const file of Array.from(list)) {
+        const result = await adminApi.uploadGraphicMedia(file, collection.id);
+        uploaded.push(result.path);
+      }
+      const firstName = list[0]?.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') ?? 'New work';
+      setEditingAsset({
+        collection_id: collection.id,
+        title: firstName,
+        category: 'Design',
+        description: '',
+        tools: [],
+        media_urls: uploaded,
+        sort_order: assetsByCollection[collection.id]?.length ?? 0,
+      } as Asset);
+      toast.success(uploaded.length === 1 ? 'File uploaded. Add the details and save.' : `${uploaded.length} files uploaded. Add the details and save.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Upload failed');
+    } finally {
+      setUploadingCollectionId(null);
+    }
+  };
 
   const fetch = async () => {
     setLoading(true);
@@ -142,7 +171,7 @@ export default function AdminGraphics() {
     <AdminPageLayout
       title="Graphics Portfolio"
       titleJp="グラフィックデザイン"
-      description="Manage collections and assets. Upload images to the graphics-design-portfolio bucket, then add paths here."
+      description="Add a collection, then upload images or video straight onto each asset. Files go into the graphics portfolio bucket for you."
       loading={loading}
       error={error}
       onRetry={fetch}
@@ -180,11 +209,30 @@ export default function AdminGraphics() {
                 <h2 className="font-semibold text-white font-mono">{c.client}</h2>
                 <p className="text-sm text-gray-400 mt-0.5">{c.summary}</p>
               </div>
-              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-2">
+                <label
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/20 px-3 py-2 text-xs font-medium text-purple-200"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  {uploadingCollectionId === c.id ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                  Upload
+                  <input
+                    type="file"
+                    accept="image/*,video/mp4,video/webm"
+                    multiple
+                    className="hidden"
+                    disabled={uploadingCollectionId === c.id}
+                    onChange={(event) => {
+                      void uploadIntoCollection(c, event.target.files);
+                      event.target.value = '';
+                    }}
+                  />
+                </label>
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setEditingCollection(c); }}
                   className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400 hover:text-white"
+                  aria-label={`Edit ${c.client}`}
                 >
                   <Pencil size={14} />
                 </button>
@@ -192,18 +240,9 @@ export default function AdminGraphics() {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); handleDeleteCollection(c.id); }}
                   className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 text-gray-400 hover:text-red-400"
+                  aria-label={`Delete ${c.client}`}
                 >
                   <Trash2 size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setEditingAsset({ collection_id: c.id } as Asset);
-                  }}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs"
-                >
-                  <Plus size={12} /> Asset
                 </button>
               </div>
             </div>
@@ -215,7 +254,30 @@ export default function AdminGraphics() {
                   exit={{ height: 0, opacity: 0 }}
                   className="border-t border-white/10"
                 >
-                  <div className="p-4 space-y-2">
+                  <div className="p-4 space-y-3">
+                    <label
+                      className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-purple-400/40 bg-black/30 px-4 py-6 text-center text-sm text-gray-300"
+                      onDragOver={(event) => event.preventDefault()}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        void uploadIntoCollection(c, event.dataTransfer.files);
+                      }}
+                    >
+                      {uploadingCollectionId === c.id ? <Loader2 size={18} className="animate-spin text-purple-300" /> : <Upload size={18} className="text-purple-300" />}
+                      <span>{uploadingCollectionId === c.id ? 'Uploading…' : 'Drop images or video here, or click to upload'}</span>
+                      <span className="text-xs text-gray-500">Files are stored for this collection. You only add a title and description after.</span>
+                      <input
+                        type="file"
+                        accept="image/*,video/mp4,video/webm"
+                        multiple
+                        className="hidden"
+                        disabled={uploadingCollectionId === c.id}
+                        onChange={(event) => {
+                          void uploadIntoCollection(c, event.target.files);
+                          event.target.value = '';
+                        }}
+                      />
+                    </label>
                     {(assetsByCollection[c.id] ?? []).length === 0 ? (
                       <p className="text-sm text-gray-500">No assets yet.</p>
                     ) : (
@@ -339,13 +401,34 @@ function AssetModal({
   saving: boolean;
   onDelete?: () => void;
 }) {
+  const { toast } = useAdminToast();
   const [collectionId, setCollectionId] = useState(asset.collection_id ?? '');
   const [title, setTitle] = useState(asset.title ?? '');
   const [category, setCategory] = useState(asset.category ?? '');
   const [description, setDescription] = useState(asset.description ?? '');
   const [tools, setTools] = useState((asset.tools ?? []).join(', '));
-  const [mediaUrls, setMediaUrls] = useState((asset.media_urls ?? []).join('\n'));
+  const [mediaUrls, setMediaUrls] = useState<string[]>(asset.media_urls ?? []);
   const [sortOrder, setSortOrder] = useState(asset.sort_order ?? 0);
+  const [uploading, setUploading] = useState(false);
+
+  const uploadFiles = async (list: FileList | null) => {
+    if (!list?.length) return;
+    setUploading(true);
+    try {
+      const folder = collectionId || 'uncategorized';
+      const uploaded: string[] = [];
+      for (const file of Array.from(list)) {
+        const result = await adminApi.uploadGraphicMedia(file, folder);
+        uploaded.push(result.path);
+      }
+      setMediaUrls((current) => [...current, ...uploaded]);
+      toast.success(uploaded.length === 1 ? 'File uploaded.' : `${uploaded.length} files uploaded.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <Modal title={asset.id ? 'Edit Asset' : 'Add Asset'} onClose={onClose}>
@@ -358,7 +441,7 @@ function AssetModal({
             category,
             description,
             tools: tools.split(',').map((t) => t.trim()).filter(Boolean),
-            media_urls: mediaUrls.split('\n').map((u) => u.trim()).filter(Boolean),
+            media_urls: mediaUrls,
             sort_order: sortOrder,
           });
         }}
@@ -391,14 +474,39 @@ function AssetModal({
         </div>
         <Input label="Tools (comma-separated)" value={tools} onChange={setTools} />
         <div>
-          <label className="block text-sm text-gray-400 mb-1">Media URLs (one per line, paths in bucket or full URLs)</label>
-          <textarea
-            value={mediaUrls}
-            onChange={(e) => setMediaUrls(e.target.value)}
-            rows={3}
-            placeholder="path/to/image.jpg"
-            className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:border-purple-400/50 outline-none font-mono text-sm"
-          />
+          <label className="block text-sm text-gray-400 mb-1">Media</label>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-white/20 bg-white/5 px-3 py-4 text-sm text-gray-300 hover:border-purple-400/40">
+            {uploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+            {uploading ? 'Uploading…' : 'Upload images or video'}
+            <input
+              type="file"
+              accept="image/*,video/mp4,video/webm"
+              multiple
+              className="hidden"
+              disabled={uploading}
+              onChange={(event) => {
+                void uploadFiles(event.target.files);
+                event.target.value = '';
+              }}
+            />
+          </label>
+          {mediaUrls.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {mediaUrls.map((url) => (
+                <li key={url} className="flex items-center gap-2 rounded-lg bg-black/40 px-2 py-1.5">
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs text-gray-300">{url.split('/').pop()}</span>
+                  <button
+                    type="button"
+                    onClick={() => setMediaUrls((current) => current.filter((item) => item !== url))}
+                    className="p-1 text-gray-400 hover:text-white"
+                    aria-label="Remove file"
+                  >
+                    <X size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <Input label="Sort order" type="number" value={String(sortOrder)} onChange={(v) => setSortOrder(Number(v))} />
         <ModalFooter onClose={onClose} saving={saving} onDelete={onDelete} />

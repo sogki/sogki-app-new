@@ -1,6 +1,4 @@
-import { motion } from 'framer-motion';
-
-const TECH_ITEMS = [
+const TECH = [
   'TypeScript',
   'React',
   'Next.js',
@@ -18,24 +16,23 @@ const TECH_ITEMS = [
 ];
 
 export default function TechMarquee() {
-  const items = [...TECH_ITEMS, ...TECH_ITEMS, ...TECH_ITEMS];
+  const loop = [...TECH, ...TECH, ...TECH];
 
   return (
-    <section className="relative overflow-hidden py-8" aria-label="Technologies I use">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-[#06060a] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-[#06060a] to-transparent" />
-
-      <div className="flex animate-marquee gap-4">
-        {items.map((tech, i) => (
-          <motion.span
-            key={`${tech}-${i}`}
-            className="flex-shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 font-mono text-sm text-gray-300 backdrop-blur-sm transition hover:border-purple-400/40 hover:text-white"
-            whileHover={{ scale: 1.05, y: -2 }}
+    <div className="relative z-10 overflow-hidden border-y border-mist/20 bg-panel">
+      <div className="flex animate-marquee items-center gap-0 py-3">
+        {loop.map((item, index) => (
+          <span
+            key={`${item}-${index}`}
+            className="inline-flex items-center gap-6 px-6 font-mono text-[11px] uppercase tracking-[0.18em] text-mist/80"
           >
-            {tech}
-          </motion.span>
+            {item}
+            <span className="text-pulse/70" aria-hidden>
+              ◆
+            </span>
+          </span>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

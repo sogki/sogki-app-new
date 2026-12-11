@@ -1,68 +1,59 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Github, Twitter } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useSiteData } from '../../context/SiteDataContext';
+import { socialIcon } from '../socialIcons';
 
 interface SocialDropdownProps {
   isOpen: boolean;
-  isScrolled: boolean;
+  isScrolled?: boolean;
 }
 
-const ICON_MAP: Record<string, React.ReactNode> = {
-  github: <Github size={16} />,
-  twitter: <Twitter size={16} />,
-  x: <Twitter size={16} />,
-};
-
-export const SocialDropdown: React.FC<SocialDropdownProps> = ({ isOpen, isScrolled }) => {
+export const SocialDropdown: React.FC<SocialDropdownProps> = ({ isOpen }) => {
   const { socialLinks } = useSiteData();
-
-  const items = socialLinks.map((s) => ({
-    label: s.platform.charAt(0).toUpperCase() + s.platform.slice(1),
-    url: s.url,
-    icon: ICON_MAP[s.platform.toLowerCase()] ?? <Github size={16} />,
-    handle: s.handle ?? '',
-    description: s.description ?? '',
-  }));
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="absolute top-full mt-2 right-0 bg-black border border-white/20 rounded-xl p-4 min-w-64 shadow-lg shadow-purple-500/10 z-50"
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.1 }}
+          className="absolute right-0 top-full z-50 mt-2 min-w-64 origin-top border border-mist/30 bg-panel p-2"
+          initial={{ opacity: 0, y: -6, scaleY: 0.96 }}
+          animate={{ opacity: 1, y: 0, scaleY: 1 }}
+          exit={{ opacity: 0, y: -4, scaleY: 0.98 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          role="menu"
+          aria-label="Social links"
         >
-          <div className="space-y-2">
-            {items.map((social) => (
+          <p className="font-micro px-2 pb-2 text-mist/60">Social</p>
+          {socialLinks.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-white/45">No social links yet.</p>
+          ) : (
+            socialLinks.map((social) => (
               <a
-                key={social.label}
+                key={social.id || social.platform}
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block p-3 rounded-lg hover:bg-white/10 transition-colors duration-150 group"
+                role="menuitem"
+                className="group block border border-transparent px-2 py-2 hover:border-mist/25 hover:bg-[#120f1c]"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-400 group-hover:text-purple-400 transition-colors">
-                    {social.icon}
+                  <span className="text-mist">
+                    {socialIcon(social.platform, 16)}
                   </span>
-                  <div className="flex-1">
-                    <div className="text-white text-sm font-medium group-hover:text-purple-300 transition-colors">
-                      {social.label}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium capitalize text-ink group-hover:text-mist">
+                      {social.platform}
                     </div>
-                    <div className="text-purple-400 text-xs font-mono">
-                      {social.handle}
-                    </div>
-                    <div className="text-gray-400 text-xs mt-1">
-                      {social.description}
-                    </div>
+                    {social.handle && (
+                      <div className="font-mono text-[11px] text-mist/70">{social.handle}</div>
+                    )}
+                    {social.description && (
+                      <div className="mt-1 text-xs text-white/45">{social.description}</div>
+                    )}
                   </div>
                 </div>
               </a>
-            ))}
-          </div>
+            ))
+          )}
         </motion.div>
       )}
     </AnimatePresence>

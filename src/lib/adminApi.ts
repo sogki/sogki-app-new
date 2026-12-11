@@ -224,6 +224,25 @@ export const adminApi = {
     adminApi.patch(`collection_master_sets/${id}`, data),
   deleteCollectionMasterSet: (id: string) => adminApi.delete(`collection_master_sets/${id}`),
 
+  uploadGraphicMedia: async (file: File, folder?: string): Promise<{ url: string; path: string }> => {
+    const token = getAdminToken();
+    if (!token) throw new Error('Not authenticated');
+    const form = new FormData();
+    form.append('file', file, file.name);
+    form.append('filename', file.name);
+    if (folder) form.append('folder', folder);
+    const res = await fetch(`${FUNCTIONS_URL}/admin-api/assets/upload`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(resolveApiError(data, res.status));
+    }
+    return data as { url: string; path: string };
+  },
+
   uploadBinderShowcaseImage: async (file: File): Promise<{ url: string; path: string }> => {
     const token = getAdminToken();
     if (!token) throw new Error('Not authenticated');

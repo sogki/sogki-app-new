@@ -59,6 +59,11 @@ function imageProxyPlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), imageProxyPlugin()],
   optimizeDeps: {
-    exclude: ['lucide-react'],
+    include: ['lucide-react', 'framer-motion'],
+  },
+  server: {
+    warmup: {
+      clientFiles: ['./src/main.tsx', './src/App.tsx'],
+    },
   },
 });

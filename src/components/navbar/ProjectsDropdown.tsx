@@ -1,75 +1,95 @@
-import React from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
-import { projectHref } from '../../lib/siteData';
+import { isActivePortfolioProject, projectHref, sortWorkProjects } from '../../lib/siteData';
 import ProjectStatusBadge from '../ProjectStatusBadge';
 
 interface ProjectsDropdownProps {
   isOpen: boolean;
-  isScrolled: boolean;
+  isScrolled?: boolean;
 }
 
 export const ProjectsDropdown: React.FC<ProjectsDropdownProps> = ({ isOpen }) => {
   const { projects } = useSiteData();
 
+  const ordered = useMemo(() => {
+    const sorted = sortWorkProjects(projects);
+    return [...sorted].sort((a, b) => {
+      const aActive = isActivePortfolioProject(a) ? 0 : 1;
+      const bActive = isActivePortfolioProject(b) ? 0 : 1;
+      return aActive - bActive;
+    });
+  }, [projects]);
+
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-white/20 bg-black p-3 shadow-lg shadow-purple-500/10"
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.1 }}
+          className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top border border-mist/30 bg-panel p-2 shadow-none"
+          initial={{ opacity: 0, y: -6, scaleY: 0.96 }}
+          animate={{ opacity: 1, y: 0, scaleY: 1 }}
+          exit={{ opacity: 0, y: -4, scaleY: 0.98 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          role="menu"
+          aria-label="Projects"
         >
-          <div className="dropdown-scroll grid max-h-[450px] grid-cols-1 gap-2 overflow-y-auto overflow-x-hidden pr-1">
-            {projects.map((project) => {
-              const caseStudy = projectHref(project);
-              const inner = (
-                <>
-                  <div className="flex items-start justify-between w-full">
-                    <div className="min-w-0 flex-1 overflow-hidden pr-1">
+          <p className="font-micro px-2 pb-2 text-mist/60">Projects</p>
+          <div className="dropdown-scroll grid max-h-[min(28rem,60vh)] grid-cols-1 gap-1 overflow-y-auto overflow-x-hidden pr-1">
+            {ordered.length === 0 ? (
+              <p className="px-2 py-3 text-sm text-white/45">Loading projects…</p>
+            ) : (
+              ordered.map((project, index) => {
+                const caseStudy = projectHref(project);
+                const inner = (
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
                       <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-sm font-medium text-white group-hover:text-purple-300">
+                        <span className="font-mono text-[10px] text-white/30">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="truncate text-sm font-medium text-ink group-hover:text-mist">
                           {project.title}
                         </span>
-                        <ProjectStatusBadge status={project.status} className="scale-90" />
+                        <ProjectStatusBadge status={project.status} />
                       </div>
-                      <div className="mb-1 line-clamp-2 break-words text-xs leading-tight text-gray-400">
+                      <p className="line-clamp-2 text-xs leading-tight text-white/45">
                         {project.tagline ?? project.description}
-                      </div>
-                      <div className="truncate font-mono text-xs text-purple-400">
-                        {project.technologies.slice(0, 3).join(' • ')}
-                      </div>
+                      </p>
+                      <p className="mt-1 truncate font-mono text-[10px] text-mist/70">
+                        {project.technologies.slice(0, 3).join(' · ')}
+                      </p>
                     </div>
-                    <ExternalLink
-                      size={10}
-                      className="ml-1 mt-0.5 flex-shrink-0 text-gray-400 group-hover:text-purple-400"
-                    />
+                    <ExternalLink size={10} className="mt-1 shrink-0 text-white/35 group-hover:text-mist" />
                   </div>
-                </>
-              );
-
-              if (caseStudy) {
-                return (
-                  <Link
-                    key={project.id}
-                    to={caseStudy}
-                    className="group block w-full rounded-lg p-2 transition-colors duration-150 hover:bg-white/10"
-                  >
-                    {inner}
-                  </Link>
                 );
-              }
 
-              return (
-                <div key={project.id} className="block w-full rounded-lg p-2 text-gray-500">
-                  {inner}
-                </div>
-              );
-            })}
+                if (caseStudy) {
+                  return (
+                    <Link
+                      key={project.id}
+                      to={caseStudy}
+                      role="menuitem"
+                      className="group block border border-transparent px-2 py-2 hover:border-mist/25 hover:bg-[#120f1c]"
+                    >
+                      {inner}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div key={project.id} className="px-2 py-2 text-white/40">
+                    {inner}
+                  </div>
+                );
+              })
+            )}
+          </div>
+          <div className="mt-1 border-t border-mist/20 px-2 py-2">
+            <Link to="/projects" className="btn-ghost w-full px-3 py-2 text-xs">
+              All projects
+            </Link>
           </div>
         </motion.div>
       )}

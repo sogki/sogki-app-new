@@ -14,7 +14,7 @@ type SocialLink = {
   sort_order: number;
 };
 
-const PLATFORMS = ['github', 'twitter', 'x', 'linkedin', 'youtube', 'instagram', 'discord'];
+const PLATFORMS = ['github', 'pinterest', 'twitter', 'x', 'linkedin', 'youtube', 'instagram', 'discord'];
 
 export default function AdminSocial() {
   const { toast, confirm } = useAdminToast();

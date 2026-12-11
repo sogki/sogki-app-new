@@ -9,10 +9,14 @@ export { PROJECT_STATUS_LABELS, projectAccent, projectHref } from './projectType
 
 function mapProjectRow(row: Record<string, unknown>): Project {
   const title = row.title as string;
-  const slug = (row.slug as string | null) ?? null;
+  const rawSlug = (row.slug as string | null) ?? null;
   const isArcpedia =
-    title === 'ArcRaiders Companion' || slug === 'arc-raiders-companion' || slug === 'arcpedia';
-  const isBinderly = title === 'Binderly TCG' || slug === 'binderly-tcg';
+    title === 'ArcRaiders Companion' ||
+    title === 'ARCPedia' ||
+    rawSlug === 'arc-raiders-companion' ||
+    rawSlug === 'arcpedia';
+  const isBinderly = title === 'Binderly TCG' || rawSlug === 'binderly-tcg';
+  const slug = isArcpedia ? rawSlug || 'arcpedia' : rawSlug;
 
   return {
     id: row.id as string,
@@ -48,13 +52,47 @@ function mapProjectRow(row: Record<string, unknown>): Project {
 const WORK_SORT_RANK: Record<string, number> = {
   arcpedia: 0,
   'arc-raiders-companion': 0,
-  '50andbad-platform': 1,
-  blxr: 2,
+  'cipher-security': 1,
+  '50andbad-platform': 2,
   'profiles-after-dark': 3,
-  ranktheglobe: 4,
-  'tiktok-live-api': 5,
-  'marlow-marketing': 6,
+  'marlow-marketing': 4,
 };
+
+/**
+ * Not shown in featured / hero / homepage Work surfaces.
+ * Still listed on /projects, journey timeline, and the nav projects menu.
+ */
+const RETIRED_FROM_ACTIVE_SLUGS = new Set([
+  'ranktheglobe',
+  'blxr',
+  'tiktok-live-api',
+  'sentinel',
+  'profiles-after-dark',
+  'marlow-marketing',
+]);
+
+const RETIRED_FROM_ACTIVE_TITLE_MATCHERS = [
+  'ranktheglobe',
+  'stray kids',
+  'blxr',
+  'tiktok live',
+  'sentinel',
+  'profiles after dark',
+  'marlow marketing',
+];
+
+export function isActivePortfolioProject(project: Pick<Project, 'slug' | 'title'>): boolean {
+  const slug = (project.slug ?? '').toLowerCase();
+  const title = project.title.toLowerCase();
+  if (RETIRED_FROM_ACTIVE_SLUGS.has(slug)) return false;
+  return !RETIRED_FROM_ACTIVE_TITLE_MATCHERS.some(
+    (hint) => title === hint || title.includes(hint)
+  );
+}
+
+export function getActivePortfolioProjects(projects: Project[]): Project[] {
+  return sortWorkProjects(projects.filter(isActivePortfolioProject));
+}
 
 export function sortWorkProjects(projects: Project[]): Project[] {
   return [...projects].sort((a, b) => {

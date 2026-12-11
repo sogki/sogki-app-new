@@ -1,32 +1,28 @@
-import { useEffect } from "react";
-import { useLocation, Routes, Route, Navigate } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
-import { useSiteData } from "./context/SiteDataContext";
-import { getBool } from "./lib/siteContent";
-import { Navbar } from "./components/Navbar";
-import { ScrollToTop } from "./components/ScrollToTop";
-import { ScrollProgress } from "./components/ScrollProgress";
-import { Hero } from "./components/Hero";
-import { About } from "./components/About";
-import { FeatureShowcase } from "./components/FeatureShowcase";
-import { Projects } from "./components/Projects";
-import { Contact } from "./components/Contact";
-import TechMarquee from "./components/TechMarquee";
-import { PokemonCollectionPage } from "./pages/PokemonCollectionPage";
-import Footer from "./components/Footer";
-import { KanjiScrollbar } from "./components/KanjiScrollbar";
-import { GraphicDesignPortfolio } from "./components/GraphicDesignPortfolio";
-import { GraphicDesignKanjiNav } from "./components/GraphicDesignKanjiNav";
-import { ImageViewerPage } from "./components/ImageViewerPage";
-import { BlogListPage } from "./pages/BlogListPage";
-import { BlogPostPage } from "./pages/BlogPostPage";
-import { AboutPage } from "./pages/AboutPage";
-import { ProjectsIndexPage } from "./pages/ProjectsIndexPage";
-import { ProjectCaseStudyPage } from "./pages/ProjectCaseStudyPage";
-import { GRAPHIC_DESIGN_RESTORE_KEY, GRAPHIC_DESIGN_SCROLL_KEY } from "./utils/imageLinks";
-
-const STATIC_BG =
-  'radial-gradient(circle at 20% 20%, rgba(112, 9, 183, 0.14), transparent 45%), radial-gradient(circle at 80% 30%, rgba(83, 52, 131, 0.16), transparent 40%), #06060a';
+import { useLocation, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { useSiteData } from './context/SiteDataContext';
+import { getBool } from './lib/siteContent';
+import { Navbar } from './components/Navbar';
+import { ScrollToTop } from './components/ScrollToTop';
+import { ScrollProgress } from './components/ScrollProgress';
+import { Hero } from './components/Hero';
+import { About } from './components/About';
+import { FeatureShowcase } from './components/FeatureShowcase';
+import { Projects } from './components/Projects';
+import { Contact } from './components/Contact';
+import TechMarquee from './components/TechMarquee';
+import { PokemonCollectionPage } from './pages/PokemonCollectionPage';
+import Footer from './components/Footer';
+import { KanjiScrollbar } from './components/KanjiScrollbar';
+import { GraphicDesignPortfolio } from './components/GraphicDesignPortfolio';
+import { GraphicDesignKanjiNav } from './components/GraphicDesignKanjiNav';
+import { ImageViewerPage } from './components/ImageViewerPage';
+import { BlogListPage } from './pages/BlogListPage';
+import { BlogPostPage } from './pages/BlogPostPage';
+import { AboutPage } from './pages/AboutPage';
+import { ProjectsIndexPage } from './pages/ProjectsIndexPage';
+import { ProjectCaseStudyPage } from './pages/ProjectCaseStudyPage';
+import { DitherField } from './components/poster/DitherField';
 
 function App() {
   const { pathname } = useLocation();
@@ -46,36 +42,15 @@ function App() {
     isAboutPage ||
     isProjectsPage;
 
-  useEffect(() => {
-    if (pathname !== '/graphic-design') return;
-
-    const shouldRestore = sessionStorage.getItem(GRAPHIC_DESIGN_RESTORE_KEY) === '1';
-    if (!shouldRestore) return;
-
-    const savedScroll = Number(sessionStorage.getItem(GRAPHIC_DESIGN_SCROLL_KEY) ?? '0');
-    const nextY = Number.isFinite(savedScroll) ? savedScroll : 0;
-
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: nextY, behavior: 'auto' });
-      sessionStorage.removeItem(GRAPHIC_DESIGN_RESTORE_KEY);
-    });
-  }, [pathname]);
-
   return (
-    <MotionConfig
-      reducedMotion="user"
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <div className="relative min-h-screen overflow-x-hidden" style={{ height: '100%' }}>
-        <div style={{ position: "fixed", inset: 0, zIndex: 10 }}>
-          <div className="h-full w-full" style={{ background: STATIC_BG }} />
-        </div>
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}>
+      <div className="relative min-h-screen overflow-x-clip">
+        <DitherField />
 
         {!isSpecialPage && <ScrollProgress />}
-
         {!isImageViewerPage && <Navbar />}
 
-        <div className="relative z-20">
+        <div id="main-content" className="relative z-20">
           {isImageViewerPage ? (
             <ImageViewerPage />
           ) : isGraphicDesignPage ? (
@@ -131,10 +106,8 @@ function App() {
         </div>
 
         {!isImageViewerPage && <ScrollToTop />}
-
         {!isSpecialPage && <KanjiScrollbar />}
         {isGraphicDesignPage && <GraphicDesignKanjiNav />}
-
         {!isImageViewerPage && <Footer />}
       </div>
     </MotionConfig>

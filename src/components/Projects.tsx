@@ -1,62 +1,72 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import ShinyText from './ShinyText';
 import { useSiteData } from '../context/SiteDataContext';
 import { getString } from '../lib/siteContent';
+import { getActivePortfolioProjects, sortWorkProjects } from '../lib/siteData';
+import { fadeUp, sectionViewport } from '../lib/motionPresets';
 import MainProjectSpotlight from './MainProjectSpotlight';
 import WorkGrid from './WorkGrid';
-import { sortWorkProjects } from '../lib/siteData';
-import { sectionRevealTransition, sectionViewport } from '../lib/motionPresets';
+import { LoadingBlock } from './poster/LoadingBlock';
+import { BayerWash } from './poster/BayerWash';
 
 export const Projects: React.FC = () => {
   const { projects: rawProjects, isLoading, siteContent } = useSiteData();
 
-  const mainProject = rawProjects.find((p) => p.tier === 'main');
-  const otherProjects = sortWorkProjects(rawProjects.filter((p) => p.tier !== 'main'));
+  const visible = getActivePortfolioProjects(rawProjects);
+  const mainProject =
+    visible.find((project) => project.tier === 'main') ??
+    rawProjects.find((project) => project.tier === 'main');
+  const otherProjects = sortWorkProjects(
+    visible.filter((project) => project.id !== mainProject?.id && project.tier !== 'main')
+  );
+  const jp = getString(siteContent, 'projects.section_title_jp', '制作物');
 
   if (isLoading) {
-    return (
-      <section className="relative overflow-hidden px-4 py-12 sm:px-6 sm:py-16 md:py-20">
-        <div className="mx-auto max-w-7xl text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-purple-500 border-t-transparent" />
-          <p className="text-gray-400">Loading projects...</p>
-        </div>
-      </section>
-    );
+    return <LoadingBlock label="Loading projects..." />;
   }
 
   if (rawProjects.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden px-4 py-12 sm:px-6 sm:py-16 md:py-20">
-      <div className="mx-auto max-w-7xl">
+    <section className="relative overflow-hidden py-20 sm:py-28">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden opacity-60">
+        <BayerWash variant="horizon" resolution={220} opacity={0.85} />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-void/40 to-void" />
+      </div>
+
+      <div className="relative mx-auto max-w-[1400px]">
         <motion.div
-          className="mb-12 text-center sm:mb-16"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={sectionRevealTransition}
+          className="flex flex-col gap-6 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between"
+          initial="hidden"
+          whileInView="show"
           viewport={sectionViewport}
+          variants={fadeUp}
         >
-          <h2 className="mb-3 font-mono text-3xl font-bold sm:mb-4 sm:text-4xl md:text-5xl lg:text-6xl">
-            <ShinyText
-              text={getString(siteContent, 'projects.section_title', 'Work')}
-              speed={3}
-            />
-          </h2>
-          <p className="mb-2 text-base text-purple-300 sm:text-lg">
-            {getString(siteContent, 'projects.section_title_jp', '制作物')}
-          </p>
-          <p className="mx-auto max-w-2xl px-4 text-sm text-gray-400 sm:text-base">
-            {getString(
-              siteContent,
-              'projects.section_description',
-              'Products, platforms, and client work — built end to end.'
-            )}
-          </p>
+          <div>
+            <p className="font-jp text-base text-mist">{jp}</p>
+            <p className="font-micro mt-2 text-mist/50">04 / WORK</p>
+            <h2 className="font-display mt-3 text-5xl text-ink sm:text-6xl md:text-7xl">
+              {getString(siteContent, 'projects.section_title', 'Work')}
+            </h2>
+            <p className="mt-4 max-w-xl text-sm text-white/55">
+              {getString(
+                siteContent,
+                'projects.section_description',
+                'Products, platforms, and client work — built end to end.'
+              )}
+            </p>
+          </div>
+          <Link to="/projects" className="btn-ghost self-start text-sm lg:self-auto">
+            Full archive
+          </Link>
         </motion.div>
 
-        {mainProject && <MainProjectSpotlight project={mainProject} />}
-        <WorkGrid projects={otherProjects} />
+        <div className="mt-12">
+          {mainProject && <MainProjectSpotlight project={mainProject} />}
+          <div className="px-5 sm:px-8">
+            <WorkGrid projects={otherProjects} />
+          </div>
+        </div>
       </div>
     </section>
   );

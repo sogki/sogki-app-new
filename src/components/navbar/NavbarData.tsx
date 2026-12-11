@@ -1,71 +1,55 @@
-import React from 'react';
-import { Home, User, Code, MessageCircle, Palette, Github, Twitter, FileText, Layers } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Home, User, Code, Palette, FileText, Layers } from 'lucide-react';
 
-export const navItems = [
-  { 
-    icon: <Home size={18} />, 
-    label: 'Home', 
-    labelJp: 'ホーム', 
+export type NavItem = {
+  icon: ReactNode;
+  label: string;
+  labelJp: string;
+  href: string;
+  description: string;
+};
+
+export const navItems: NavItem[] = [
+  {
+    icon: <Home size={16} />,
+    label: 'Home',
+    labelJp: 'ホーム',
     href: '#home',
-    description: 'Return to the cosmic beginning'
-  },
-  { 
-    icon: <User size={18} />, 
-    label: 'About', 
-    labelJp: '私について', 
-    href: '#about',
-    description: 'Discover my journey through the stars'
-  },
-  { 
-    icon: <Code size={18} />, 
-    label: 'Journey', 
-    labelJp: '旅路', 
-    href: '/about',
-    description: 'Timeline and tech stack'
+    description: 'Return to the start',
   },
   {
-    icon: <Palette size={18} />,
+    icon: <User size={16} />,
+    label: 'About',
+    labelJp: '私について',
+    href: '#about',
+    description: 'Who I am and what I focus on',
+  },
+  {
+    icon: <Code size={16} />,
+    label: 'Journey',
+    labelJp: '旅路',
+    href: '/about',
+    description: 'Timeline and tech stack',
+  },
+  {
+    icon: <Palette size={16} />,
     label: 'Graphic Design',
     labelJp: 'デザイン',
     href: '/graphic-design',
-    description: 'Browse client design collections and assets'
+    description: 'Client design collections and assets',
   },
   {
-    icon: <FileText size={18} />,
+    icon: <FileText size={16} />,
     label: 'Blog',
     labelJp: 'ブログ',
     href: '/blog',
-    description: 'Read posts on engineering and design'
+    description: 'Posts on engineering and design',
   },
   {
-    icon: <Layers size={18} />,
+    icon: <Layers size={16} />,
     label: 'Collection',
     labelJp: 'コレクション',
     href: '/collection',
-    description: 'Pokemon TCG binders, master sets, and favorite cards'
+    description: 'Pokemon TCG binders and cards',
   },
-  { 
-    icon: <MessageCircle size={18} />, 
-    label: 'Contact', 
-    labelJp: '連絡', 
-    href: '#contact',
-    description: 'Establish communication across the void'
-  }
-];
-
-export const socialLinks = [
-  { 
-    icon: <Github size={16} />, 
-    label: 'GitHub', 
-    url: 'https://github.com/sogki',
-    description: 'Explore my code repositories and contributions',
-    handle: '@sogki'
-  },
-  { 
-    icon: <Twitter size={16} />, 
-    label: 'Twitter', 
-    url: 'https://x.com/sogkii',
-    description: 'Thoughts on tech, space, and development',
-    handle: '@sogkii'
-  }
 ];

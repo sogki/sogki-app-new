@@ -52,6 +52,7 @@ export const buildImageViewerPath = (imageLinks: string[], activeIndex: number) 
 
 export const GRAPHIC_DESIGN_SCROLL_KEY = 'graphic-design:scrollY';
 export const GRAPHIC_DESIGN_RESTORE_KEY = 'graphic-design:restore';
+export const GRAPHIC_DESIGN_OPEN_KEY = 'graphic-design:openClient';
 
 export const parseImageViewerPayload = (search: string) => {
   const params = new URLSearchParams(search);

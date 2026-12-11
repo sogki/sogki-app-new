@@ -1,13 +1,11 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Briefcase, ChevronDown, ExternalLink, X } from 'lucide-react';
-import { navItems as defaultNavItems, socialLinks } from './NavbarData';
+import { navItems as defaultNavItems, type NavItem } from './NavbarData';
 import { useSiteData } from '../../context/SiteDataContext';
 import { projectHref } from '../../lib/siteData';
 import ProjectStatusBadge from '../ProjectStatusBadge';
-
-type NavItem = (typeof defaultNavItems)[number];
+import { socialIcon } from '../socialIcons';
 
 interface MobileNavProps {
   isOpen: boolean;
@@ -26,65 +24,62 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   setIsProjectsOpen,
   navItems: navItemsProp,
 }) => {
-  const navItems = navItemsProp ?? defaultNavItems;
-  const { projects } = useSiteData();
+  const navItems = navItemsProp ?? [...defaultNavItems];
+  const { projects, socialLinks } = useSiteData();
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="mobile-menu fixed inset-0 z-50 bg-black md:hidden"
-          initial={{ x: '-100%' }}
-          animate={{ x: 0 }}
-          exit={{ x: '-100%' }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="mobile-menu fixed inset-0 z-[60] bg-void md:hidden"
+          initial={{ opacity: 0, x: '-8%' }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: '-6%' }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           role="dialog"
+          aria-modal="true"
           aria-label="Mobile navigation menu"
         >
           <div className="flex h-full flex-col p-4 sm:p-6">
-            <div className="mb-6 flex items-center justify-between sm:mb-8">
-              <span className="font-mono text-base font-bold text-white sm:text-lg">Sogki.dev</span>
-              <motion.button
+            <div className="mb-6 flex items-center justify-between">
+              <span className="font-display text-base text-ink">Sogki.dev</span>
+              <button
+                type="button"
                 onClick={onClose}
-                className="p-2 text-gray-300 hover:text-white"
+                className="border border-mist/30 bg-[#0c0a14] p-2 text-mist"
                 aria-label="Close menu"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
               >
-                <X size={22} className="sm:h-6 sm:w-6" />
-              </motion.button>
+                <X size={20} />
+              </button>
             </div>
 
-            <div className="flex flex-col gap-3 overflow-y-auto sm:gap-4">
+            <div className="flex flex-col gap-2 overflow-y-auto">
               {navItems.map((item) => (
                 <button
                   key={item.label}
+                  type="button"
                   onClick={() => handleNavClick(item.href)}
-                  className="group relative flex items-center gap-3 overflow-hidden rounded-lg p-3 text-gray-300 transition-all duration-150 hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-indigo-500/20 hover:text-white"
+                  className="flex items-center gap-3 border border-mist/20 bg-[#0c0a14] p-3 text-left hover:border-mist/50"
                   aria-label={item.label}
                 >
-                  {item.icon}
-                  <div className="text-left">
-                    <div className="text-sm font-medium text-white">{item.label}</div>
-                    <div className="text-xs text-purple-300">{item.labelJp}</div>
-                  </div>
+                  <span className="text-mist">{item.icon}</span>
+                  <span>
+                    <span className="block text-sm font-medium text-ink">{item.label}</span>
+                    <span className="block font-jp text-xs text-mist">{item.labelJp}</span>
+                  </span>
                 </button>
               ))}
 
-              <div className="mt-2 sm:mt-6">
+              <div className="mt-2">
                 <button
+                  type="button"
                   onClick={() => setIsProjectsOpen(!isProjectsOpen)}
-                  className="relative flex w-full items-center gap-3 overflow-hidden rounded-lg p-3 text-left text-white transition-all duration-150 hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-indigo-500/20"
+                  className="flex w-full items-center gap-3 border border-mist/20 bg-[#0c0a14] p-3 text-left text-ink"
                   aria-expanded={isProjectsOpen}
                 >
                   <Briefcase size={18} />
                   <span className="text-sm font-medium">Projects</span>
-                  <motion.div
-                    animate={{ rotate: isProjectsOpen ? 180 : 0 }}
-                    className="ml-auto"
-                  >
-                    <ChevronDown size={14} />
-                  </motion.div>
+                  <ChevronDown size={14} className={`ml-auto ${isProjectsOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 <AnimatePresence>
@@ -98,58 +93,66 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                       {projects.map((project) => {
                         const caseStudy = projectHref(project);
                         const inner = (
-                          <div className="flex items-start justify-between">
-                            <div className="min-w-0 flex-1 pr-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
                               <div className="mb-1 flex flex-wrap items-center gap-1">
-                                <span className="text-sm font-medium text-white">{project.title}</span>
-                                <ProjectStatusBadge status={project.status} className="scale-90" />
+                                <span className="text-sm font-medium text-ink">{project.title}</span>
+                                <ProjectStatusBadge status={project.status} />
                               </div>
-                              <p className="line-clamp-2 text-xs text-gray-400">
+                              <p className="line-clamp-2 text-xs text-white/45">
                                 {project.tagline ?? project.description}
                               </p>
                             </div>
-                            <ExternalLink size={12} className="mt-0.5 flex-shrink-0 text-gray-500" />
+                            <ExternalLink size={12} className="mt-0.5 shrink-0 text-white/35" />
                           </div>
                         );
                         return (
-                          <div key={project.id} className="pl-4 sm:pl-6">
+                          <div key={project.id} className="pl-2">
                             {caseStudy ? (
                               <Link
                                 to={caseStudy}
                                 onClick={onClose}
-                                className="block rounded-lg p-2 transition hover:bg-white/10 sm:p-3"
+                                className="block border border-mist/15 bg-[#0c0a14] p-2 hover:border-mist/40"
                               >
                                 {inner}
                               </Link>
                             ) : (
-                              <div className="p-2 sm:p-3">{inner}</div>
+                              <div className="border border-mist/10 p-2 opacity-60">{inner}</div>
                             )}
                           </div>
                         );
                       })}
+                      <Link
+                        to="/projects"
+                        onClick={onClose}
+                        className="btn-ghost ml-2 px-3 py-2 text-xs"
+                      >
+                        All projects
+                      </Link>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
-              <div className="mt-2 sm:mt-6">
-                <div className="mb-2 text-sm font-medium text-white">Social</div>
-                <div className="space-y-2">
-                  {socialLinks.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block rounded-lg p-2 transition hover:bg-white/10 sm:p-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-gray-400">{social.icon}</span>
-                        <span className="text-sm text-white">{social.label}</span>
-                      </div>
-                    </a>
-                  ))}
-                </div>
+              <div className="mt-4 border-t border-mist/20 pt-4">
+                <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-mist/60">
+                  Social
+                </p>
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.id || social.platform}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mb-2 flex items-center gap-3 border border-mist/15 bg-[#0c0a14] p-3 text-sm capitalize text-ink"
+                  >
+                    {socialIcon(social.platform, 16)}
+                    <span>{social.platform}</span>
+                    {social.handle && (
+                      <span className="ml-auto font-mono text-[11px] text-mist/70">{social.handle}</span>
+                    )}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
