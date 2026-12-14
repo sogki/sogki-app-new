@@ -3,24 +3,32 @@ import type {
   LifeDashboardPayload,
 } from './types';
 
+/**
+ * Widgets shown on the overview dashboard.
+ * Life detail pages still exist for deeper editing (scans, notes, etc.).
+ * Site tools stay off the board — those live in the sidebar.
+ */
+export const OVERVIEW_WIDGET_IDS = [
+  'welcome',
+  'assistant',
+  'investments',
+  'goals',
+  'habits',
+  'reading',
+  'jobSearch',
+  'projects',
+  'notes',
+  'scans',
+  'weather',
+  'quickActions',
+] as const;
+
 export function defaultDashboardLayout(): DashboardLayout {
   return {
-    order: [
-      'welcome',
-      'assistant',
-      'investments',
-      'goals',
-      'habits',
-      'reading',
-      'jobSearch',
-      'projects',
-      'notes',
-      'scans',
-      'weather',
-      'siteTools',
-      'quickActions',
-    ],
+    order: [...OVERVIEW_WIDGET_IDS],
     spans: {
+      // welcome = full bleed; assistant/investments = featured half-width;
+      // everything else packs in the compact masonry stream.
       welcome: 4,
       assistant: 2,
       investments: 2,
@@ -28,11 +36,10 @@ export function defaultDashboardLayout(): DashboardLayout {
       habits: 1,
       reading: 1,
       jobSearch: 1,
-      projects: 2,
-      notes: 2,
-      scans: 2,
+      projects: 1,
+      notes: 1,
+      scans: 1,
       weather: 1,
-      siteTools: 2,
       quickActions: 1,
     },
   };

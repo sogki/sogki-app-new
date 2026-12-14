@@ -6,6 +6,7 @@ import { fetchLifeDashboard, saveLifeDashboard } from '../../lib/lifeDashboard/a
 import {
   defaultDashboardLayout,
   defaultLifeDashboardPayload,
+  OVERVIEW_WIDGET_IDS,
 } from '../../lib/lifeDashboard/defaults';
 import type {
   DashboardLayout,
@@ -29,20 +30,7 @@ function emptyInvestment(): InvestmentSnapshot {
   };
 }
 
-const WIDGET_IDS: DashboardWidgetId[] = [
-  'welcome',
-  'assistant',
-  'investments',
-  'goals',
-  'habits',
-  'reading',
-  'jobSearch',
-  'projects',
-  'notes',
-  'weather',
-  'siteTools',
-  'quickActions',
-];
+const WIDGET_IDS: DashboardWidgetId[] = [...OVERVIEW_WIDGET_IDS];
 
 export default function AdminDashboard() {
   const { toast } = useAdminToast();

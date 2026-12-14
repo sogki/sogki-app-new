@@ -27,7 +27,7 @@ export default function LifeQuickActions({ links }: LifeQuickActionsProps) {
   };
 
   return (
-    <AdminCard id="widget-quick-actions" title="Quick Actions" className="h-full">
+    <AdminCard id="widget-quick-actions" title="Quick Actions">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <AdminButton variant="secondary" onClick={() => navigate('/admin/cvs')}>
           <Download size={14} />

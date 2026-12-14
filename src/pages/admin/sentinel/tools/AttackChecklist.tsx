@@ -49,7 +49,7 @@ export default function AttackChecklist() {
                     next[idx] = { ...item, done: e.target.checked };
                     update(next);
                   }}
-                  className="mt-1"
+                  className="admin-check mt-0.5"
                 />
                 <span className={item.done ? 'text-zinc-500 line-through' : ''}>{item.label}</span>
               </label>

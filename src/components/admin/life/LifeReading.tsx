@@ -21,7 +21,6 @@ export default function LifeReadingWidget({ reading, onChange, expanded }: LifeR
     <AdminCard
       id="widget-reading"
       title="Reading"
-      className="h-full"
       actions={
         <div className="mr-14">
           <AdminButton size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>

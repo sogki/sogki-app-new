@@ -153,6 +153,131 @@ summary {
   line-height: 0.92;
 }
 
+.admin-poster {
+  background: #07060c;
+  color: #f4f0ff;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Compact widget stream — browser packs by content height */
+.admin-poster .dashboard-flow {
+  column-gap: 1rem;
+  column-fill: balance;
+}
+
+.admin-poster .dashboard-flow-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+.admin-poster .rounded,
+.admin-poster .rounded-sm,
+.admin-poster .rounded-md,
+.admin-poster .rounded-lg,
+.admin-poster .rounded-xl,
+.admin-poster .rounded-2xl,
+.admin-poster .rounded-3xl {
+  border-radius: 0 !important;
+}
+
+.admin-poster [class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.admin-poster .bg-white\/5,
+.admin-poster .bg-white\/10,
+.admin-poster .bg-white\/\[0\.02\],
+.admin-poster .bg-white\/\[0\.03\],
+.admin-poster .bg-white\/\[0\.04\],
+.admin-poster .bg-white\/\[0\.06\],
+.admin-poster .bg-black\/20,
+.admin-poster .bg-black\/25,
+.admin-poster .bg-black\/30,
+.admin-poster .bg-black\/40 {
+  background-color: #07060c;
+}
+
+.admin-poster .hover\:bg-white\/5:hover,
+.admin-poster .hover\:bg-white\/10:hover,
+.admin-poster .hover\:bg-white\/\[0\.06\]:hover {
+  background-color: #0c0a14;
+}
+
+.admin-poster .border-white\/5,
+.admin-poster .border-white\/8,
+.admin-poster .border-white\/10,
+.admin-poster .border-white\/15 {
+  border-color: rgb(196 181 253 / 0.3);
+}
+
+.admin-poster .bg-purple-500\/20,
+.admin-poster .bg-purple-500\/15 {
+  background-color: #7c3aed;
+  color: #f4f0ff;
+}
+
+.admin-poster .hover\:bg-purple-500\/30:hover,
+.admin-poster .hover\:bg-purple-500\/20:hover {
+  background-color: #6d28d9;
+}
+
+.admin-poster .border-purple-400\/30,
+.admin-poster .border-purple-400\/20 {
+  border-color: #c4b5fd;
+}
+
+.admin-poster .text-purple-200,
+.admin-poster .text-purple-300 {
+  color: #f4f0ff;
+}
+
+.admin-poster .rounded-full.bg-purple-500\/20,
+.admin-poster .rounded-full.bg-amber-500\/20 {
+  border-radius: 0 !important;
+}
+
+/* Square poster checkboxes — use with .admin-check */
+.admin-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  flex-shrink: 0;
+  border: 1px solid rgb(196 181 253 / 0.55);
+  background: #07060c;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.admin-check:hover {
+  border-color: #c4b5fd;
+}
+
+.admin-check:focus-visible {
+  outline: 1px solid #c4b5fd;
+  outline-offset: 2px;
+}
+
+.admin-check:checked {
+  border-color: #c4b5fd;
+  background-color: #7c3aed;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23f4f0ff' stroke-width='2.25' stroke-linecap='square'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+  background-size: 0.85rem 0.85rem;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.admin-check:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .font-micro {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;

@@ -6,6 +6,7 @@ import { useSiteData } from '../../context/SiteDataContext';
 import { projectHref } from '../../lib/siteData';
 import ProjectStatusBadge from '../ProjectStatusBadge';
 import { socialIcon } from '../socialIcons';
+import { SogkiMark } from '../SogkiMark';
 
 interface MobileNavProps {
   isOpen: boolean;
@@ -42,7 +43,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({
         >
           <div className="flex h-full flex-col p-4 sm:p-6">
             <div className="mb-6 flex items-center justify-between">
-              <span className="font-display text-base text-ink">Sogki.dev</span>
+              <span className="inline-flex items-center gap-2 font-display text-base text-ink">
+                <SogkiMark size={22} />
+                Sogki.dev
+              </span>
               <button
                 type="button"
                 onClick={onClose}

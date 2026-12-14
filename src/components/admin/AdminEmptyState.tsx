@@ -6,9 +6,9 @@ export default function AdminEmptyState({
   description?: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-10 text-center">
-      <p className="text-sm font-medium text-gray-300">{title}</p>
-      {description && <p className="mt-1.5 text-xs text-gray-500">{description}</p>}
+    <div className="border border-dashed border-mist/40 bg-void px-6 py-10 text-center">
+      <p className="font-display text-xl text-ink">{title}</p>
+      {description && <p className="mt-2 text-sm text-white/55">{description}</p>}
     </div>
   );
 }

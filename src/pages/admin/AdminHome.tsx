@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
 import { adminApi } from '../../lib/adminApi';
 import { useAdminToast } from '../../context/AdminToastContext';
 import AdminPageLayout from './AdminPageLayout';
 import { SiteContentField } from './SiteContentField';
-import { AdminSectionCard } from './AdminSectionCard';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import HomeStatsEditor, { type HomeStatRow } from './HomeStatsEditor';
 
 type SiteContentItem = {
   id: string;
@@ -17,26 +15,57 @@ type SiteContentItem = {
   sort_order: number;
 };
 
-const SECTIONS = [
+type HomeTabId = 'hero' | 'about' | 'features';
+
+type FieldBlock = {
+  title: string;
+  hint?: string;
+  keys: string[];
+};
+
+const TABS: { id: HomeTabId; label: string; labelJp: string }[] = [
   { id: 'hero', label: 'Hero', labelJp: 'ヒーロー' },
   { id: 'about', label: 'About', labelJp: '私について' },
   { id: 'features', label: 'Features', labelJp: '提供する価値' },
 ];
 
-// Group keys within each section for clearer organization
-const HERO_GROUPS: { label: string; labelJp: string; keys: string[] }[] = [
-  { label: 'Title & Subtitle', labelJp: 'タイトル', keys: ['hero.title', 'hero.subtitle_jp', 'hero.subtitle'] },
-  { label: 'Description', labelJp: '説明', keys: ['hero.description_1', 'hero.description_2'] },
-  { label: 'Call to Action', labelJp: 'ボタン', keys: ['hero.cta_projects', 'hero.cta_contact'] },
-];
-const ABOUT_GROUPS: { label: string; labelJp: string; keys: string[] }[] = [
-  { label: 'Section Titles', labelJp: '見出し', keys: ['about.section_title', 'about.section_title_jp'] },
-  { label: 'Bio', labelJp: '自己紹介', keys: ['about.bio_1', 'about.bio_2', 'about.bio_3'] },
-  { label: 'Stats', labelJp: '数字で見る実績', keys: ['about.stats_title', 'about.stats_title_jp', 'about.stats'] },
-];
-const FEATURES_GROUPS: { label: string; labelJp: string; keys: string[] }[] = [
-  { label: 'Section Titles', labelJp: '見出し', keys: ['features.section_title', 'features.section_title_jp'] },
-];
+const TAB_BLOCKS: Record<HomeTabId, FieldBlock[]> = {
+  hero: [
+    {
+      title: 'Title & subtitle',
+      hint: 'Brand line at the top of the homepage.',
+      keys: ['hero.title', 'hero.subtitle_jp', 'hero.subtitle'],
+    },
+    {
+      title: 'Description',
+      keys: ['hero.description_1', 'hero.description_2'],
+    },
+    {
+      title: 'Call to action',
+      keys: ['hero.cta_projects', 'hero.cta_contact'],
+    },
+  ],
+  about: [
+    {
+      title: 'Section titles',
+      keys: ['about.section_title', 'about.section_title_jp'],
+    },
+    {
+      title: 'Bio',
+      keys: ['about.bio_1', 'about.bio_2', 'about.bio_3'],
+    },
+    {
+      title: 'Stats headings',
+      keys: ['about.stats_title', 'about.stats_title_jp'],
+    },
+  ],
+  features: [
+    {
+      title: 'Section titles',
+      keys: ['features.section_title', 'features.section_title_jp'],
+    },
+  ],
+};
 
 export default function AdminHome() {
   const { toast } = useAdminToast();
@@ -44,7 +73,7 @@ export default function AdminHome() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Set<string>>(new Set(['hero']));
+  const [tab, setTab] = useState<HomeTabId>('hero');
 
   const fetch = () => {
     setLoading(true);
@@ -71,98 +100,100 @@ export default function AdminHome() {
     }
   };
 
-  const bySection = items.reduce<Record<string, SiteContentItem[]>>((acc, item) => {
-    if (!SECTIONS.some((s) => s.id === item.section)) return acc;
-    if (!acc[item.section]) acc[item.section] = [];
-    acc[item.section].push(item);
-    return acc;
-  }, {});
+  const byKey = useMemo(
+    () => Object.fromEntries(items.map((i) => [i.key, i])),
+    [items]
+  );
 
-  const getGroups = (sectionId: string) => {
-    if (sectionId === 'hero') return HERO_GROUPS;
-    if (sectionId === 'about') return ABOUT_GROUPS;
-    if (sectionId === 'features') return FEATURES_GROUPS;
-    return [];
-  };
+  const statsItem = byKey['about.stats'];
+  const blocks = TAB_BLOCKS[tab];
 
   return (
     <AdminPageLayout
       title="Home Page Content"
       titleJp="ホーム"
-      description="Edit Hero, About, and Features section content on the main site."
+      description="Edit homepage copy by section. Stats use a structured editor — no JSON."
       loading={loading}
       error={error}
       onRetry={fetch}
     >
-      <div className="space-y-3">
-        {SECTIONS.map((section) => {
-          const sectionItems = (bySection[section.id] ?? []).sort((a, b) => a.sort_order - b.sort_order);
-          if (sectionItems.length === 0) return null;
-          const isExpanded = expanded.has(section.id);
-          const groups = getGroups(section.id);
-          const itemsByKey = Object.fromEntries(sectionItems.map((i) => [i.key, i]));
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-mist/25 pb-3">
+        {TABS.map((item) => {
+          const active = tab === item.id;
           return (
-            <motion.div
-              key={section.id}
-              className="relative overflow-hidden rounded-xl border border-white/10 bg-white/5"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`border px-4 py-2 text-left transition-colors ${
+                active
+                  ? 'border-mist bg-[#7c3aed]/20 text-ink'
+                  : 'border-mist/25 bg-void text-white/60 hover:border-mist/50 hover:text-ink'
+              }`}
             >
-              <span
-                className="absolute inset-0 flex items-center justify-end pr-6 text-5xl font-light text-purple-400/10 pointer-events-none select-none"
-                aria-hidden
-              >
-                {section.labelJp}
-              </span>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setExpanded((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(section.id)) next.delete(section.id);
-                      else next.add(section.id);
-                      return next;
-                    })
-                  }
-                  className="w-full flex items-center gap-2 p-4 text-left hover:bg-white/5 transition-colors"
-                >
-                  {isExpanded ? (
-                    <ChevronDown size={18} className="text-gray-400" />
-                  ) : (
-                    <ChevronRight size={18} className="text-gray-400" />
-                  )}
-                  <span className="font-semibold text-white font-mono">{section.label}</span>
-                </button>
-                {isExpanded && (
-                  <div className="px-4 pb-4 space-y-4 border-t border-white/10 pt-4">
-                    {groups.map((group) => {
-                      const groupItems = group.keys
-                        .map((k) => itemsByKey[k])
-                        .filter(Boolean)
-                        .sort((a, b) => a.sort_order - b.sort_order);
-                      if (groupItems.length === 0) return null;
-                      return (
-                        <AdminSectionCard key={group.label} label={group.label} labelJp={group.labelJp}>
-                          <div className="px-4 pb-4 space-y-4">
-                            {groupItems.map((item) => (
-                              <SiteContentField
-                                key={item.id}
-                                item={item}
-                                onSave={handleSave}
-                                saving={saving === item.key}
-                              />
-                            ))}
-                          </div>
-                        </AdminSectionCard>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </motion.div>
+              <span className="font-display block text-sm">{item.label}</span>
+              <span className="font-jp mt-0.5 block text-[11px] text-mist/80">{item.labelJp}</span>
+            </button>
           );
         })}
+      </div>
+
+      <div className="space-y-4">
+        {blocks.map((block) => {
+          const blockItems = block.keys
+            .map((k) => byKey[k])
+            .filter(Boolean)
+            .sort((a, b) => a.sort_order - b.sort_order);
+          if (blockItems.length === 0) return null;
+
+          return (
+            <section key={`${tab}-${block.title}`} className="border border-mist/30 bg-void">
+              <div className="border-b border-mist/20 px-4 py-3 sm:px-5">
+                <h2 className="font-display text-lg text-ink">{block.title}</h2>
+                {block.hint ? (
+                  <p className="mt-1 text-xs text-white/50">{block.hint}</p>
+                ) : null}
+              </div>
+              <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                {blockItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className={
+                      item.content_type === 'richtext' ||
+                      (typeof item.value === 'string' && item.value.length > 80)
+                        ? 'sm:col-span-2'
+                        : undefined
+                    }
+                  >
+                    <SiteContentField
+                      item={item}
+                      onSave={handleSave}
+                      saving={saving === item.key}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+
+        {tab === 'about' && statsItem ? (
+          <section className="border border-mist/30 bg-void">
+            <div className="border-b border-mist/20 px-4 py-3 sm:px-5">
+              <h2 className="font-display text-lg text-ink">Stats</h2>
+              <p className="mt-1 text-xs text-white/50">
+                Numbers shown in the About / stats strip on the site.
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <HomeStatsEditor
+                value={statsItem.value}
+                saving={saving === 'about.stats'}
+                onSave={(next: HomeStatRow[]) => handleSave('about.stats', next)}
+              />
+            </div>
+          </section>
+        ) : null}
       </div>
     </AdminPageLayout>
   );

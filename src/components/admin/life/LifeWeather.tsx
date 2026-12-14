@@ -8,7 +8,7 @@ type LifeWeatherProps = {
 
 export default function LifeWeatherWidget({ weather }: LifeWeatherProps) {
   return (
-    <AdminCard id="widget-weather" title="Weather" className="h-full">
+    <AdminCard id="widget-weather" title="Weather">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-gray-500">{weather.location}</p>

@@ -46,7 +46,7 @@ export default function LifeNotes({ notes, onChange, expanded }: LifeNotesProps)
   };
 
   return (
-    <AdminCard id="widget-notes" title="Notes" className="h-full">
+    <AdminCard id="widget-notes" title="Notes">
       <div className={`space-y-3 ${expanded ? 'max-w-2xl' : ''}`}>
         <div className="space-y-2">
           <AdminTextarea

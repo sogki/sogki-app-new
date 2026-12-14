@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
 
 const controlClass =
-  'w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder-gray-500 outline-none transition-colors focus:border-purple-400/40 focus:bg-white/[0.06]';
+  'w-full border border-mist/30 bg-[#090812] px-3 py-2 text-sm text-ink placeholder:text-white/35 outline-none transition-colors focus:border-mist';
 
 export function AdminLabel({
   children,
@@ -11,7 +11,7 @@ export function AdminLabel({
   htmlFor?: string;
 }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-gray-500">
+    <label htmlFor={htmlFor} className="font-micro mb-1.5 block text-mist">
       {children}
     </label>
   );
@@ -31,16 +31,13 @@ export function AdminSelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
 
 export function AdminCheckbox({
   label,
+  className = '',
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
-    <label className="inline-flex items-center gap-2 text-sm text-gray-300">
-      <input
-        type="checkbox"
-        {...props}
-        className={`rounded border-white/20 bg-white/5 text-purple-500 focus:ring-purple-500/30 ${props.className ?? ''}`}
-      />
-      {label}
+    <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+      <input type="checkbox" {...props} className={`admin-check ${className}`} />
+      <span className="text-white/75">{label}</span>
     </label>
   );
 }
@@ -50,7 +47,7 @@ export function AdminFileInput(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       type="file"
       {...props}
-      className={`w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-gray-300 file:mr-3 file:rounded file:border-0 file:bg-purple-500/20 file:px-3 file:py-1 file:text-purple-200 ${props.className ?? ''}`}
+      className={`w-full border border-mist/30 bg-[#090812] px-3 py-2 text-sm text-ink file:mr-3 file:border file:border-mist/40 file:bg-void file:px-3 file:py-1 file:text-mist ${props.className ?? ''}`}
     />
   );
 }

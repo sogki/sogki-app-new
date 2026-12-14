@@ -100,10 +100,9 @@ export default function AdminSocial() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
           >
-            <span className="absolute inset-0 flex items-center justify-end pr-6 text-4xl font-light text-purple-400/10 pointer-events-none select-none" aria-hidden>リンク</span>
             <div className="relative flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-semibold text-white font-mono capitalize">{l.platform}</h2>
+                <h2 className="font-display text-lg capitalize text-ink">{l.platform}</h2>
                 <a
                   href={l.url}
                   target="_blank"
@@ -193,7 +192,7 @@ function SocialModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-white font-mono">
+          <h3 className="font-display text-2xl text-ink">
             {link.id ? 'Edit Social Link' : 'Add Social Link'}
           </h3>
           <button

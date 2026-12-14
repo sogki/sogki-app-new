@@ -23,7 +23,7 @@ const BUCKET_NAME = 'graphics-design-portfolio';
  * Resolves a media URL. If it's a full URL (http/https), return as-is.
  * Otherwise treat as a path in our bucket and return the public URL.
  */
-function resolveMediaUrl(urlOrPath: string): string {
+export function resolveMediaUrl(urlOrPath: string): string {
   if (urlOrPath.startsWith('http://') || urlOrPath.startsWith('https://')) {
     return urlOrPath;
   }

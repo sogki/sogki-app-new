@@ -1,5 +1,4 @@
 import { useRef, useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import {
   Bold,
   Italic,
@@ -17,6 +16,9 @@ import {
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { adminApi } from '../../lib/adminApi';
+import { useAdminToast } from '../../context/AdminToastContext';
+import { AdminInput, AdminLabel } from '../admin/AdminField';
+import AdminButton from '../admin/AdminButton';
 
 type BlogEditorProps = {
   value: string;
@@ -24,6 +26,8 @@ type BlogEditorProps = {
   blogId?: string;
   placeholder?: string;
   minHeight?: string;
+  /** When true, skip the built-in preview toggle (parent shows preview). */
+  hidePreviewToggle?: boolean;
 };
 
 export function BlogEditor({
@@ -32,10 +36,18 @@ export function BlogEditor({
   blogId,
   placeholder = 'Write your post in Markdown. Use the toolbar to format, or type markdown directly. Images stay exactly where you place them.',
   minHeight = '400px',
+  hidePreviewToggle = false,
 }: BlogEditorProps) {
+  const { toast } = useAdminToast();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkText, setLinkText] = useState('link');
+  const [altOpen, setAltOpen] = useState(false);
+  const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [altText, setAltText] = useState('Image');
 
   const insertAtCursor = useCallback(
     (before: string, after = '') => {
@@ -62,6 +74,14 @@ export function BlogEditor({
     [insertAtCursor]
   );
 
+  const finishImageInsert = () => {
+    if (!pendingImageUrl) return;
+    insertAtCursor(`\n![${altText.trim() || 'Image'}](${pendingImageUrl})\n`);
+    setPendingImageUrl(null);
+    setAltText('Image');
+    setAltOpen(false);
+  };
+
   const handleImageUpload = useCallback(async () => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -72,16 +92,17 @@ export function BlogEditor({
       setUploading(true);
       try {
         const url = await adminApi.uploadBlogImage(file, blogId);
-        const alt = prompt('Alt text for image (optional):') || 'Image';
-        insertAtCursor(`\n![${alt}](${url})\n`);
+        setPendingImageUrl(url);
+        setAltText(file.name.replace(/\.[^.]+$/, '') || 'Image');
+        setAltOpen(true);
       } catch (err) {
-        alert(err instanceof Error ? err.message : 'Upload failed');
+        toast.error(err instanceof Error ? err.message : 'Upload failed');
       } finally {
         setUploading(false);
       }
     };
     input.click();
-  }, [blogId, insertAtCursor]);
+  }, [blogId, toast]);
 
   const handlePaste = useCallback(
     async (e: React.ClipboardEvent) => {
@@ -97,89 +118,152 @@ export function BlogEditor({
         const url = await adminApi.uploadBlogImage(f, blogId);
         insertAtCursor(`\n![](${url})\n`);
       } catch (err) {
-        alert(err instanceof Error ? err.message : 'Upload failed');
+        toast.error(err instanceof Error ? err.message : 'Upload failed');
       } finally {
         setUploading(false);
       }
     },
-    [blogId, insertAtCursor]
+    [blogId, insertAtCursor, toast]
   );
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 overflow-hidden">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-white/10 bg-black/40">
+    <div className="overflow-hidden border border-mist/30 bg-void">
+      <div className="flex flex-wrap items-center gap-1 border-b border-mist/20 bg-panel p-2">
         <ToolbarButton onClick={() => wrapSelection('**', '**')} icon={Bold} title="Bold" />
         <ToolbarButton onClick={() => wrapSelection('*', '*')} icon={Italic} title="Italic" />
-        <div className="w-px h-5 bg-white/20 mx-1" />
+        <div className="mx-1 h-5 w-px bg-mist/30" />
         <ToolbarButton onClick={() => wrapSelection('\n# ', '')} icon={Heading1} title="Heading 1" />
         <ToolbarButton onClick={() => wrapSelection('\n## ', '')} icon={Heading2} title="Heading 2" />
         <ToolbarButton onClick={() => wrapSelection('\n### ', '')} icon={Heading3} title="Heading 3" />
-        <div className="w-px h-5 bg-white/20 mx-1" />
+        <div className="mx-1 h-5 w-px bg-mist/30" />
         <ToolbarButton onClick={() => wrapSelection('\n> ', '')} icon={Quote} title="Blockquote" />
         <ToolbarButton onClick={() => wrapSelection('`', '`')} icon={Code} title="Inline code" />
         <ToolbarButton
           onClick={() => {
-            const url = prompt('URL:');
-            const text = prompt('Link text:', 'link');
-            if (url) insertAtCursor(`[${text || 'link'}](${url})`);
+            setLinkUrl('');
+            setLinkText('link');
+            setLinkOpen(true);
           }}
           icon={Link2}
           title="Link"
         />
-        <div className="w-px h-5 bg-white/20 mx-1" />
+        <div className="mx-1 h-5 w-px bg-mist/30" />
         <ToolbarButton
-          onClick={handleImageUpload}
+          onClick={() => void handleImageUpload()}
           icon={uploading ? Loader2 : ImagePlus}
           title="Insert image"
           disabled={uploading}
           spin={uploading}
         />
-        <div className="flex-1" />
-        <button
-          type="button"
-          onClick={() => setShowPreview((p) => !p)}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-            showPreview ? 'bg-purple-500/20 text-purple-300' : 'text-gray-400 hover:text-white hover:bg-white/5'
-          }`}
-        >
-          {showPreview ? <Edit3 size={14} /> : <Eye size={14} />}
-          {showPreview ? 'Edit' : 'Preview'}
-        </button>
+        {!hidePreviewToggle ? (
+          <>
+            <div className="flex-1" />
+            <button
+              type="button"
+              onClick={() => setShowPreview((p) => !p)}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                showPreview
+                  ? 'border border-mist bg-[#7c3aed] text-ink'
+                  : 'border border-transparent text-white/60 hover:border-mist/30 hover:text-ink'
+              }`}
+            >
+              {showPreview ? <Edit3 size={14} /> : <Eye size={14} />}
+              {showPreview ? 'Edit' : 'Preview'}
+            </button>
+          </>
+        ) : null}
       </div>
 
-      {/* Editor / Preview */}
+      {linkOpen ? (
+        <div className="space-y-2 border-b border-mist/20 bg-panel p-3">
+          <AdminLabel htmlFor="md-link-url">URL</AdminLabel>
+          <AdminInput
+            id="md-link-url"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="https://"
+          />
+          <AdminLabel htmlFor="md-link-text">Link text</AdminLabel>
+          <AdminInput
+            id="md-link-text"
+            value={linkText}
+            onChange={(e) => setLinkText(e.target.value)}
+          />
+          <div className="flex gap-2">
+            <AdminButton
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                if (linkUrl.trim()) {
+                  insertAtCursor(`[${linkText.trim() || 'link'}](${linkUrl.trim()})`);
+                }
+                setLinkOpen(false);
+              }}
+            >
+              Insert
+            </AdminButton>
+            <AdminButton size="sm" variant="ghost" onClick={() => setLinkOpen(false)}>
+              Cancel
+            </AdminButton>
+          </div>
+        </div>
+      ) : null}
+
+      {altOpen ? (
+        <div className="space-y-2 border-b border-mist/20 bg-panel p-3">
+          <AdminLabel htmlFor="md-alt">Image alt text</AdminLabel>
+          <AdminInput
+            id="md-alt"
+            value={altText}
+            onChange={(e) => setAltText(e.target.value)}
+          />
+          <div className="flex gap-2">
+            <AdminButton size="sm" variant="primary" onClick={finishImageInsert}>
+              Insert image
+            </AdminButton>
+            <AdminButton
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setAltOpen(false);
+                setPendingImageUrl(null);
+              }}
+            >
+              Cancel
+            </AdminButton>
+          </div>
+        </div>
+      ) : null}
+
       <div className="flex" style={{ minHeight }}>
         <div
-          className={`flex-1 ${showPreview ? 'hidden md:block md:w-1/2' : 'w-full'}`}
+          className={`flex-1 ${!hidePreviewToggle && showPreview ? 'hidden md:block md:w-1/2' : 'w-full'}`}
           style={{ minHeight }}
         >
           <textarea
             ref={textareaRef}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            onPaste={handlePaste}
+            onPaste={(e) => void handlePaste(e)}
             placeholder={placeholder}
-            className="w-full h-full min-h-[360px] p-4 bg-transparent text-white placeholder-gray-500 resize-none focus:outline-none focus:ring-0 font-mono text-sm leading-relaxed"
+            className="h-full min-h-[360px] w-full resize-none bg-transparent p-4 font-mono text-sm leading-relaxed text-ink placeholder:text-white/35 focus:outline-none"
             spellCheck={false}
           />
         </div>
-        {showPreview && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className={`flex-1 overflow-y-auto p-4 border-l border-white/10 bg-black/20 ${showPreview && !value ? 'hidden md:flex md:items-center' : ''}`}
+        {!hidePreviewToggle && showPreview ? (
+          <div
+            className="flex-1 overflow-y-auto border-l border-mist/20 bg-[#090812] p-4"
             style={{ minHeight }}
           >
             {value ? (
-              <div className="prose prose-invert prose-sm max-w-none blog-content">
+              <div className="prose prose-invert prose-sm blog-content max-w-none">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
               </div>
             ) : (
-              <p className="text-gray-500 text-sm">Nothing to preview yet.</p>
+              <p className="text-sm text-white/45">Nothing to preview yet.</p>
             )}
-          </motion.div>
-        )}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -193,7 +277,7 @@ function ToolbarButton({
   spin,
 }: {
   onClick: () => void;
-  icon: React.ComponentType<{ size?: number }>;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
   title: string;
   disabled?: boolean;
   spin?: boolean;
@@ -204,7 +288,7 @@ function ToolbarButton({
       onClick={onClick}
       disabled={disabled}
       title={title}
-      className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+      className="border border-transparent p-2 text-mist hover:border-mist/30 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icon size={16} className={spin ? 'animate-spin' : ''} />
     </button>

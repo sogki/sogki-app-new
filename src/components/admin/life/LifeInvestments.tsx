@@ -195,7 +195,6 @@ export default function LifeInvestments({ fallback, expanded }: LifeInvestmentsP
     <AdminCard
       id="widget-investments"
       title="Investments"
-      className="h-full"
       actions={
         <div className="mr-14 flex flex-wrap items-center gap-1">
           <AdminButton size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>

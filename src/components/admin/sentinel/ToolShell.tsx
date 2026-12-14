@@ -12,8 +12,8 @@ export default function ToolShell({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-zinc-100">{title}</h2>
-        <p className="mt-1 text-sm text-zinc-500">{teaches}</p>
+        <h2 className="font-display text-2xl text-ink">{title}</h2>
+        <p className="mt-2 text-sm text-white/60">{teaches}</p>
       </div>
       {outbound && (
         <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">

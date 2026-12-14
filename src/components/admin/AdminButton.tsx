@@ -3,14 +3,10 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const variantClass: Record<Variant, string> = {
-  primary:
-    'bg-purple-500/20 hover:bg-purple-500/30 border-purple-400/30 text-purple-200 disabled:opacity-50',
-  secondary:
-    'bg-white/5 hover:bg-white/10 border-white/10 text-gray-200 disabled:opacity-50',
-  danger:
-    'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-300 disabled:opacity-50',
-  ghost:
-    'bg-transparent hover:bg-white/5 border-transparent text-gray-400 hover:text-white disabled:opacity-50',
+  primary: 'border-mist bg-[#7c3aed] text-ink hover:bg-[#6d28d9] disabled:opacity-50',
+  secondary: 'border-mist/40 bg-void text-ink hover:border-mist disabled:opacity-50',
+  danger: 'border-rose-400/40 bg-void text-rose-200 hover:border-rose-300 disabled:opacity-50',
+  ghost: 'border-transparent bg-transparent text-white/60 hover:border-mist/30 hover:text-ink disabled:opacity-50',
 };
 
 type AdminButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -27,7 +23,7 @@ const AdminButton = forwardRef<HTMLButtonElement, AdminButtonProps>(function Adm
     <button
       ref={ref}
       type={type}
-      className={`inline-flex items-center justify-center rounded-lg border font-medium transition-colors ${sizeClass} ${variantClass[variant]} ${className}`}
+      className={`inline-flex items-center justify-center border font-medium transition-colors ${sizeClass} ${variantClass[variant]} ${className}`}
       {...props}
     >
       {children}

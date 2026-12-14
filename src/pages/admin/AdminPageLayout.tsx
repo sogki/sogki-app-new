@@ -30,23 +30,21 @@ export default function AdminPageLayout({
 
   return (
     <div className="relative">
-      {!hideHeader && titleJp && (
-        <span
-          className="absolute -top-1 right-0 text-5xl font-light text-purple-400/[0.08] pointer-events-none select-none"
-          aria-hidden
-        >
-          {titleJp}
-        </span>
-      )}
-
       {showHeader && (
-        <div className="relative mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="relative mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             {title && (
-              <h1 className="text-2xl font-semibold tracking-tight text-white font-mono">{title}</h1>
+              <div className="relative inline-block">
+                {titleJp && (
+                  <span className="font-jp-stamp pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-sm tracking-[0.12em] text-[#5b21b6] sm:text-base">
+                    {titleJp}
+                  </span>
+                )}
+                <h1 className="font-display relative text-3xl text-ink sm:text-4xl">{title}</h1>
+              </div>
             )}
             {description && (
-              <p className="mt-1.5 max-w-2xl text-sm text-gray-400 leading-relaxed">{description}</p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/65">{description}</p>
             )}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -54,24 +52,24 @@ export default function AdminPageLayout({
       )}
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-12">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-purple-400 border-t-transparent" />
-          <span className="text-sm text-gray-400">Loading...</span>
+        <div className="flex items-center gap-3 border border-mist/30 bg-void px-5 py-12">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-mist border-t-transparent" />
+          <span className="text-sm text-white/60">Loading...</span>
         </div>
       ) : error ? (
         <motion.div
-          className="rounded-2xl border border-red-500/25 bg-red-500/10 p-5"
+          className="border border-rose-400/40 bg-void p-5"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <div className="flex gap-3">
-            <AlertCircle className="mt-0.5 shrink-0 text-red-300" size={18} />
+            <AlertCircle className="mt-0.5 shrink-0 text-rose-200" size={18} />
             <div>
-              <p className="text-sm font-medium text-red-100">{error}</p>
+              <p className="text-sm font-medium text-ink">{error}</p>
               {(error.toLowerCase().includes('admin-api') || error.toLowerCase().includes('deploy')) && (
-                <p className="mt-2 text-xs text-gray-400">
+                <p className="mt-2 text-xs text-white/55">
                   Run:{' '}
-                  <code className="rounded border border-white/10 bg-black/40 px-1.5 py-0.5 font-mono text-purple-300">
+                  <code className="border border-mist/30 bg-panel px-1.5 py-0.5 font-mono text-mist">
                     npx supabase functions deploy admin-api
                   </code>
                 </p>

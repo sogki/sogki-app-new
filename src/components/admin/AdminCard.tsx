@@ -14,11 +14,11 @@ export default function AdminCard({
   return (
     <div
       id={id}
-      className={`flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] ${className}`}
+      className={`flex flex-col border border-mist/30 bg-void ${className}`}
     >
       {(title || actions) && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
-          {title ? <h2 className="text-sm font-medium text-gray-200">{title}</h2> : <span />}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-mist/20 px-4 py-3">
+          {title ? <h2 className="font-display text-sm text-ink">{title}</h2> : <span />}
           {actions}
         </div>
       )}

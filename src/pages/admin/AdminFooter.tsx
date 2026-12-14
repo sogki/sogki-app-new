@@ -88,26 +88,15 @@ export default function AdminFooter() {
   );
 }
 
-const FOOTER_SECTION_JP: Record<string, string> = {
-  Tagline: 'タグライン',
-  Philosophy: '哲学',
-  'Featured Projects': '注目プロジェクト',
-  'Quick Links': 'クイックリンク',
-};
-
 function FooterSection({ title, children }: { title: string; children: React.ReactNode }) {
-  const labelJp = FOOTER_SECTION_JP[title] ?? undefined;
   return (
     <motion.div
       className="relative overflow-hidden p-4 rounded-xl border border-white/10 bg-white/5"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      {labelJp && (
-        <span className="absolute inset-0 flex items-center justify-end pr-6 text-4xl font-light text-purple-400/10 pointer-events-none select-none" aria-hidden>{labelJp}</span>
-      )}
       <div className="relative">
-        <h2 className="font-semibold text-white mb-4 font-mono">{title}</h2>
+        <h2 className="font-display mb-4 text-lg text-ink">{title}</h2>
         {children}
       </div>
     </motion.div>

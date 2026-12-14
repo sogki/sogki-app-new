@@ -1,4 +1,5 @@
 import { Briefcase, ChevronDown, Share2 } from 'lucide-react';
+import { SogkiMark } from '../SogkiMark';
 import { navItems as defaultNavItems, type NavItem } from './NavbarData';
 import { ProjectsDropdown } from './ProjectsDropdown';
 import { SocialDropdown } from './SocialDropdown';
@@ -28,8 +29,9 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
         <button
           type="button"
           onClick={() => handleNavClick('#home')}
-          className="px-2.5 py-1.5 font-display text-[13px] tracking-tight text-ink"
+          className="inline-flex items-center gap-2 px-2.5 py-1.5 font-display text-[13px] tracking-tight text-ink"
         >
+          <SogkiMark size={22} />
           Sogki.dev
         </button>
 

@@ -85,7 +85,6 @@ export default function LifeHabits({
     <AdminCard
       id="widget-habits"
       title="Habits"
-      className="h-full"
       actions={
         <div className="mr-14 flex items-center gap-2">
           <span className="text-xs text-gray-500">
@@ -105,7 +104,9 @@ export default function LifeHabits({
         />
       </div>
       <p className="mb-3 text-xs text-gray-500">Best streak · {bestStreak} days</p>
-      <ul className={`space-y-1.5 ${expanded ? 'max-w-lg' : ''}`}>
+      <ul
+        className={`space-y-1.5 ${expanded ? 'max-w-lg' : 'max-h-64 overflow-y-auto pr-1'}`}
+      >
         {habits.map((habit) => {
           const done = completedIds.has(habit.id);
           if (editing) {
@@ -135,23 +136,23 @@ export default function LifeHabits({
               <button
                 type="button"
                 onClick={() => toggle(habit.id)}
-                className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors ${
+                className={`flex w-full items-center gap-3 border px-3 py-2.5 text-left transition-colors ${
                   done
-                    ? 'border-purple-400/25 bg-purple-500/10 text-purple-100'
-                    : 'border-white/10 bg-black/20 text-gray-300 hover:bg-white/5'
+                    ? 'border-mist/40 bg-[#7c3aed]/15 text-ink'
+                    : 'border-mist/25 bg-void text-white/70 hover:border-mist/40 hover:text-ink'
                 }`}
               >
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-md border ${
+                  className={`flex h-[1.05rem] w-[1.05rem] shrink-0 items-center justify-center border ${
                     done
-                      ? 'border-purple-400/40 bg-purple-500/30 text-purple-200'
-                      : 'border-white/15 text-transparent'
+                      ? 'border-mist bg-[#7c3aed] text-ink'
+                      : 'border-mist/55 bg-void text-transparent'
                   }`}
                 >
-                  <Check size={12} />
+                  <Check size={12} strokeWidth={2.5} />
                 </span>
                 <span className="flex-1 text-sm">{habit.label}</span>
-                <span className="text-[11px] text-gray-500">{habit.streak}d</span>
+                <span className="text-[11px] text-white/45">{habit.streak}d</span>
               </button>
             </li>
           );

@@ -26,12 +26,20 @@ import {
   ExternalLink,
   Menu,
   X,
+  ScanLine,
+  StickyNote,
+  BookOpen,
+  Target,
+  ClipboardList,
+  FolderKanban,
 } from 'lucide-react';
 import AdminLogin from './AdminLogin';
 import AdminDashboard from './AdminDashboard';
 import AdminGraphics from './AdminGraphics';
 import AdminBlogs from './AdminBlogs';
+import AdminBlogEditorPage from './AdminBlogEditorPage';
 import AdminProjects from './AdminProjects';
+import AdminProjectEditorPage from './AdminProjectEditorPage';
 import AdminSocial from './AdminSocial';
 import AdminFooter from './AdminFooter';
 import AdminHome from './AdminHome';
@@ -39,9 +47,12 @@ import AdminContact from './AdminContact';
 import AdminSettings from './AdminSettings';
 import AdminResourcePacks from './AdminResourcePacks';
 import AdminBinderShowcase from './AdminBinderShowcase';
+import AdminBinderEditorPage from './AdminBinderEditorPage';
 import AdminMasterSetCompletion from './AdminMasterSetCompletion';
 import AdminCvs from './AdminCvs';
 import AdminMail from './AdminMail';
+import AdminLifePage from './AdminLifePage';
+import AdminGraphicsAssetPage from './AdminGraphicsAssetPage';
 import SentinelLayout from './sentinel/SentinelLayout';
 import SentinelDashboard from './sentinel/SentinelDashboard';
 import SentinelScanner from './sentinel/SentinelScanner';
@@ -73,6 +84,7 @@ import TimestampLab from './sentinel/tools/TimestampLab';
 import Playbooks from './sentinel/tools/Playbooks';
 import AttackChecklist from './sentinel/tools/AttackChecklist';
 import LabFixtures from './sentinel/tools/LabFixtures';
+import { SogkiMark } from '../../components/SogkiMark';
 
 type NavItem = {
   to: string;
@@ -89,6 +101,17 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Overview',
     items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Life',
+    items: [
+      { to: '/admin/scans', label: 'Scans', icon: ScanLine },
+      { to: '/admin/notes', label: 'Notes', icon: StickyNote },
+      { to: '/admin/reading', label: 'Reading', icon: BookOpen },
+      { to: '/admin/job-search', label: 'Job Search', icon: ClipboardList },
+      { to: '/admin/goals', label: 'Goals', icon: Target },
+      { to: '/admin/life-projects', label: 'Life Projects', icon: FolderKanban },
+    ],
   },
   {
     label: 'Content',
@@ -167,10 +190,10 @@ function AdminRoutes() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0b]">
+      <div className="admin-poster flex min-h-screen items-center justify-center bg-void text-ink">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-purple-400 border-t-transparent" />
-          <span className="text-sm text-gray-500">Loading admin...</span>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-mist border-t-transparent" />
+          <span className="font-micro text-mist">Loading</span>
         </div>
       </div>
     );
@@ -186,9 +209,9 @@ function AdminRoutes() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#0a0a0b] text-white">
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#0c0c0e] lg:flex">
+    <div className="admin-poster flex h-dvh overflow-hidden bg-void text-ink">
+      {/* Desktop sidebar — fixed column; only main scrolls */}
+      <aside className="hidden h-dvh w-64 shrink-0 flex-col border-r border-mist/30 bg-panel lg:flex">
         <AdminSidebarHeader />
         <AdminSidebarNav />
         <AdminSidebarFooter logout={logout} />
@@ -201,25 +224,25 @@ function AdminRoutes() {
             <motion.button
               type="button"
               aria-label="Close navigation"
-              className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 bg-void/80 lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileNavOpen(false)}
             />
             <motion.aside
-              className="fixed inset-y-0 left-0 z-50 flex w-[min(18rem,88vw)] flex-col border-r border-white/10 bg-[#0c0c0e] shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-[min(18rem,88vw)] flex-col border-r border-mist/30 bg-panel lg:hidden"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'tween', duration: 0.22 }}
             >
-              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <div className="flex items-center justify-between border-b border-mist/25 px-4 py-3">
                 <AdminSidebarHeader compact />
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
-                  className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white"
+                  className="border border-mist/35 bg-void p-2 text-mist hover:text-ink"
                   aria-label="Close menu"
                 >
                   <X size={18} />
@@ -232,46 +255,50 @@ function AdminRoutes() {
         )}
       </AnimatePresence>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-[#0c0c0e]/80 px-4 py-3 backdrop-blur-md lg:hidden">
+        <header className="z-30 flex shrink-0 items-center gap-3 border-b border-mist/30 bg-void px-4 py-3 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
-            className="rounded-lg border border-white/10 bg-white/5 p-2 text-gray-200 hover:bg-white/10"
+            className="border border-mist/35 bg-panel p-2 text-ink"
             aria-label="Open navigation"
           >
             <Menu size={18} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white font-mono">Admin</p>
-            <p className="truncate text-[11px] text-gray-500">sogki.dev</p>
+            <p className="truncate font-display text-sm text-ink">Admin</p>
+            <p className="truncate font-micro text-mist/80">sogki.dev</p>
           </div>
-          <div className="rounded-lg border border-purple-400/20 bg-purple-500/10 p-2">
-            <Shield className="text-purple-300" size={16} />
-          </div>
+          <SogkiMark size={28} />
         </header>
 
-        <main className="relative min-h-0 flex-1 overflow-auto">
-          <div className="pointer-events-none absolute inset-0 opacity-40" aria-hidden>
-            <div
-              className="absolute -top-24 right-0 h-[28rem] w-[28rem] rounded-full blur-3xl"
-              style={{
-                background: 'radial-gradient(circle, rgba(147,51,234,0.12) 0%, transparent 70%)',
-              }}
-            />
-          </div>
+        <main className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="relative z-10 w-full max-w-none p-4 sm:p-5 lg:p-6 xl:p-8">
             <Routes>
               <Route index element={<AdminDashboard />} />
               <Route path="life" element={<Navigate to="/admin" replace />} />
+              <Route path="scans" element={<AdminLifePage section="scans" />} />
+              <Route path="notes" element={<AdminLifePage section="notes" />} />
+              <Route path="reading" element={<AdminLifePage section="reading" />} />
+              <Route path="job-search" element={<AdminLifePage section="job-search" />} />
+              <Route path="goals" element={<AdminLifePage section="goals" />} />
+              <Route path="life-projects" element={<AdminLifePage section="life-projects" />} />
               <Route path="home" element={<AdminHome />} />
               <Route path="projects" element={<AdminProjects />} />
+              <Route path="projects/new" element={<AdminProjectEditorPage />} />
+              <Route path="projects/:id" element={<AdminProjectEditorPage />} />
               <Route path="contact" element={<AdminContact />} />
               <Route path="graphics" element={<AdminGraphics />} />
+              <Route path="graphics/assets/new" element={<AdminGraphicsAssetPage />} />
+              <Route path="graphics/assets/:id" element={<AdminGraphicsAssetPage />} />
               <Route path="blogs" element={<AdminBlogs />} />
+              <Route path="blogs/new" element={<AdminBlogEditorPage />} />
+              <Route path="blogs/:id" element={<AdminBlogEditorPage />} />
               <Route path="resourcepacks" element={<AdminResourcePacks />} />
               <Route path="binder-showcase" element={<AdminBinderShowcase />} />
+              <Route path="binder-showcase/new" element={<AdminBinderEditorPage />} />
+              <Route path="binder-showcase/:id" element={<AdminBinderEditorPage />} />
               <Route path="master-set-completion" element={<AdminMasterSetCompletion />} />
               <Route path="mail" element={<AdminMail />} />
               <Route path="cvs" element={<AdminCvs />} />
@@ -321,14 +348,12 @@ function AdminRoutes() {
 
 function AdminSidebarHeader({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={compact ? '' : 'border-b border-white/10 px-4 py-4'}>
+    <div className={compact ? '' : 'border-b border-mist/25 px-4 py-4'}>
       <div className="flex items-center gap-3">
-        <div className="rounded-xl border border-purple-400/20 bg-purple-500/10 p-2">
-          <Shield className="text-purple-300" size={18} />
-        </div>
+        <SogkiMark size={32} />
         <div>
-          <p className="text-sm font-semibold text-white font-mono">Admin</p>
-          <p className="text-[11px] text-gray-500">sogki.dev</p>
+          <p className="font-display text-sm text-ink">Admin</p>
+          <p className="font-micro text-mist/80">sogki.dev</p>
         </div>
       </div>
     </div>
@@ -340,7 +365,7 @@ function AdminSidebarNav() {
     <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-600">
+          <p className="font-micro mb-1.5 px-2 text-mist/70">
             {group.label}
           </p>
           <div className="space-y-0.5">
@@ -358,10 +383,10 @@ function AdminSidebarNav() {
 
 function AdminSidebarFooter({ logout }: { logout: () => void }) {
   return (
-    <div className="space-y-1 border-t border-white/10 p-3">
+    <div className="space-y-1 border-t border-mist/25 p-3">
       <a
         href="/"
-        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 transition-colors hover:bg-white/5 hover:text-gray-200"
+        className="flex items-center gap-2 border border-transparent px-3 py-2 text-sm text-white/60 hover:border-mist/30 hover:bg-void hover:text-ink"
       >
         <ExternalLink size={15} />
         View site
@@ -369,7 +394,7 @@ function AdminSidebarFooter({ logout }: { logout: () => void }) {
       <button
         type="button"
         onClick={logout}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
+        className="flex w-full items-center gap-2 border border-transparent px-3 py-2 text-sm text-white/60 hover:border-rose-400/40 hover:bg-void hover:text-rose-200"
       >
         <LogOut size={15} />
         Logout
@@ -394,10 +419,10 @@ function AdminNavLink({
   return (
     <Link to={to}>
       <motion.div
-        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors ${
+        className={`flex items-center gap-2.5 border px-2.5 py-2 text-sm transition-colors ${
           isActive
-            ? 'bg-purple-500/15 text-purple-200'
-            : 'text-gray-400 hover:bg-white/5 hover:text-gray-100'
+            ? 'border-mist/40 bg-void text-ink'
+            : 'border-transparent text-white/60 hover:border-mist/25 hover:bg-void hover:text-ink'
         }`}
         whileTap={{ scale: 0.98 }}
       >

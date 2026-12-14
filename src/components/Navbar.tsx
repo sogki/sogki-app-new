@@ -7,6 +7,7 @@ import { navItems as allNavItems } from './navbar/NavbarData';
 import { useSiteData } from '../context/SiteDataContext';
 import { getBool } from '../lib/siteContent';
 import { getMotionAwareScrollBehavior } from '../utils/motion';
+import { SogkiMark } from './SogkiMark';
 
 export const Navbar: React.FC = () => {
   const navigate = useNavigate();
@@ -99,8 +100,9 @@ export const Navbar: React.FC = () => {
         <button
           type="button"
           onClick={() => handleNavClick('#home')}
-          className="font-display text-sm tracking-tight text-ink md:hidden"
+          className="inline-flex items-center gap-2 font-display text-sm tracking-tight text-ink md:hidden"
         >
+          <SogkiMark size={22} />
           Sogki.dev
         </button>
 

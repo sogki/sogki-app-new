@@ -53,7 +53,6 @@ export default function LifeProjects({ projects, onChange, expanded }: LifeProje
     <AdminCard
       id="widget-projects"
       title="Projects"
-      className="h-full"
       actions={
         <div className="mr-14">
           <AdminButton size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>
@@ -64,7 +63,7 @@ export default function LifeProjects({ projects, onChange, expanded }: LifeProje
       }
     >
       <div className={`space-y-3 ${expanded ? 'max-w-3xl' : ''}`}>
-        {projects.map((project) =>
+        {(expanded || editing ? projects : projects.slice(0, 1)).map((project) =>
           editing ? (
             <div
               key={project.id}
@@ -173,6 +172,11 @@ export default function LifeProjects({ projects, onChange, expanded }: LifeProje
             </div>
           )
         )}
+        {!expanded && !editing && projects.length > 1 ? (
+          <p className="text-[11px] text-white/45">
+            +{projects.length - 1} more — expand or open Life Projects
+          </p>
+        ) : null}
         {editing && (
           <AdminButton size="sm" variant="secondary" onClick={add}>
             <Plus size={12} />

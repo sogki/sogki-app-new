@@ -41,7 +41,6 @@ export default function LifeGoals({ goals, onChange, expanded }: LifeGoalsProps)
     <AdminCard
       id="widget-goals"
       title="Goals"
-      className="h-full"
       actions={
         <div className="mr-14 flex gap-1">
           <AdminButton size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>

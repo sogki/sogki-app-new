@@ -557,17 +557,17 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
             <Sparkles className="h-4 w-4 text-violet-300" />
             <span>Chat · CVs · dashboard tools</span>
           </div>
-          <div className="inline-flex rounded-full border border-white/10 bg-black/30 p-1">
+          <div className="inline-flex border border-mist/30 bg-void p-1">
             <button
               type="button"
               onClick={() => {
                 stopMic();
                 setMode('chat');
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition ${
                 mode === 'chat'
-                  ? 'bg-violet-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#7c3aed] text-ink'
+                  : 'text-white/55 hover:text-ink'
               }`}
             >
               <Keyboard className="h-3.5 w-3.5" />
@@ -576,10 +576,10 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
             <button
               type="button"
               onClick={() => setMode('voice')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition ${
                 mode === 'voice'
-                  ? 'bg-violet-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#7c3aed] text-ink'
+                  : 'text-white/55 hover:text-ink'
               }`}
             >
               <Mic className="h-3.5 w-3.5" />
@@ -612,7 +612,7 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
                 <button
                   type="button"
                   onClick={() => void finishListening()}
-                  className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white"
+                  className="bg-[#7c3aed] px-4 py-2 text-sm font-semibold text-ink"
                 >
                   Done
                 </button>
@@ -621,7 +621,7 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
                   type="button"
                   disabled={busy}
                   onClick={() => void startMic()}
-                  className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                  className="bg-[#7c3aed] px-4 py-2 text-sm font-semibold text-ink disabled:opacity-40"
                 >
                   Start listening
                 </button>
@@ -630,7 +630,7 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
                 <button
                   type="button"
                   onClick={stopSpeaking}
-                  className="rounded-full border border-white/15 px-4 py-2 text-sm text-slate-200"
+                  className="border border-mist/40 px-4 py-2 text-sm text-ink"
                 >
                   Stop
                 </button>
@@ -679,7 +679,7 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
               type="button"
               disabled={busy}
               onClick={() => void chip.run()}
-              className="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-white/10 disabled:opacity-40"
+              className="shrink-0 border border-mist/35 bg-void px-3 py-1.5 text-xs font-semibold text-mist hover:bg-panel hover:text-ink disabled:opacity-40"
             >
               {chip.label}
             </button>
@@ -705,12 +705,12 @@ export default function LifeAssistant({ payload, expanded, onDashboardMutate }: 
             rows={2}
             placeholder="Message Ei…"
             disabled={busy}
-            className="min-h-[44px] flex-1 resize-none rounded-2xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-violet-400/40"
+            className="min-h-[44px] flex-1 resize-none border border-mist/30 bg-[#090812] px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-white/35 focus:border-mist"
           />
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-violet-600 text-white disabled:opacity-40"
+            className="inline-flex h-11 w-11 items-center justify-center border border-mist bg-[#7c3aed] text-ink disabled:opacity-40"
             aria-label="Send"
           >
             <Send className="h-4 w-4" />

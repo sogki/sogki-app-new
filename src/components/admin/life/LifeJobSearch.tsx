@@ -30,7 +30,6 @@ export default function LifeJobSearchWidget({ data, onChange, expanded }: LifeJo
     <AdminCard
       id="widget-job-search"
       title="Job Search"
-      className="h-full"
       actions={
         <div className="mr-14">
           <AdminButton size="sm" variant="ghost" onClick={() => setEditing((v) => !v)}>
