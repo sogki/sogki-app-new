@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ExternalLink, Github } from 'lucide-react';
 import type { Project } from '../lib/siteData';
 import { projectHref } from '../lib/siteData';
-import { smoothEase } from '../lib/motionPresets';
+import { easeEnter } from '../lib/motionPresets';
 import ProjectStatusBadge from './ProjectStatusBadge';
 import { PosterMedia } from './poster/PosterMedia';
 
@@ -61,10 +61,14 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
           return (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: (index % 2) * 0.05, ease: smoothEase }}
+              transition={{
+                duration: 0.42,
+                delay: Math.min(index * 0.035, 0.21),
+                ease: easeEnter,
+              }}
               className="group flex flex-col border border-mist/20 bg-panel transition-colors hover:border-mist/45"
             >
               {(project.hero_image_url || project.screenshots[0]) && (

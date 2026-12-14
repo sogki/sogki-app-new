@@ -11,23 +11,23 @@ const focusAreas = [
   {
     id: 'binderly',
     icon: <Sparkles size={18} />,
-    title: 'Building Binderly',
-    body: 'My passion project — a Pokémon TCG home for binders, pricing, and collection care. Closed beta.',
-    meta: ['Closed beta', 'TCG', 'Collectors'],
+    title: 'Binderly',
+    body: 'Pokémon TCG binders, pricing, set tracking. Closed beta. This is the one I won\'t shut up about.',
+    meta: ['Closed beta', 'TCG'],
   },
   {
     id: 'arcpedia',
     icon: <Layers size={18} />,
-    title: 'Shipping ARCPedia',
-    body: 'Live companion tooling for Arc Raiders — maps, items, events, and the workflows players actually need.',
-    meta: ['Live', 'Maps', 'Raid intel'],
+    title: 'ARCPedia',
+    body: 'Arc Raiders companion that\'s already live. Maps, items, events, raid planning.',
+    meta: ['Live', 'Maps'],
   },
   {
     id: 'craft',
     icon: <Palette size={18} />,
-    title: 'Design & Frontend',
-    body: 'Interfaces with personality — branded UI, motion, and graphic design work alongside code.',
-    meta: ['UI systems', 'Motion', 'Brand'],
+    title: 'Design + frontend',
+    body: 'I do the UI and the motion myself. Design isn\'t a handoff at the end.',
+    meta: ['UI', 'Motion'],
   },
 ];
 
@@ -92,21 +92,28 @@ export const About: React.FC = () => {
 
           <div className="mt-8 max-w-xl space-y-5 text-base leading-relaxed text-white/75 sm:text-lg">
             <p>
-              I'm Sogki — or just Jay. I'm a software engineer and designer who gets restless unless
-              I'm building something I actually care about.
+              {getString(
+                siteContent,
+                'about.bio_1',
+                "I'm Jay. Online I'm Sogki. I write code and design interfaces, usually for projects I actually want to use."
+              )}
             </p>
             <p>
-              I grew up between games, collecting, and online communities, so that's where my work
-              naturally lands. I like products with taste — sharp UI, clear purpose, and enough depth
-              that people come back.
+              {getString(
+                siteContent,
+                'about.bio_2',
+                "Grew up on games, collecting cards, messing around on the internet. So that's what I build for. I care if the UI has taste and if people reopen the thing."
+              )}
             </p>
             <p>
-              The through-line is ARCPedia, Binderly, and RankTheGlobe: different chapters, same
-              instinct to ship tools for players, collectors, and crowds that need something better
-              than a spreadsheet.
+              {getString(
+                siteContent,
+                'about.bio_3',
+                "ARCPedia and Binderly are the main ones right now. RankTheGlobe was too, until funding died. Same itch every time: build the tool so nobody lives in a spreadsheet."
+              )}
             </p>
             <Link to="/about" className="btn-ghost mt-2 inline-flex items-center gap-2">
-              Full journey & stack
+              Journey & stack
               <ArrowRight size={14} />
             </Link>
           </div>

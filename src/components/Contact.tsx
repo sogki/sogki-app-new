@@ -67,7 +67,7 @@ export const Contact: React.FC = () => {
             {getString(
               siteContent,
               'contact.description',
-              'Send a message — no need to open your email app. I usually reply within a day or two.'
+              'Drop a note here if you want. I usually reply in a day or two.'
             )}
           </p>
 
@@ -75,7 +75,7 @@ export const Contact: React.FC = () => {
             {sent ? (
               <div className="py-6">
                 <p className="font-display text-2xl text-ink">Message sent.</p>
-                <p className="mt-2 text-sm text-white/50">Thanks — I'll get back to you soon.</p>
+                <p className="mt-2 text-sm text-white/50">Thanks. I&apos;ll get back to you soon.</p>
                 <button type="button" onClick={() => setSent(false)} className="btn-ghost mt-6">
                   Send another
                 </button>
@@ -84,20 +84,32 @@ export const Contact: React.FC = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="font-micro mb-1.5 block text-mist/65">Name</label>
+                    <label htmlFor="contact-name" className="font-micro mb-1.5 block text-mist/65">
+                      Name
+                    </label>
                     <input
+                      id="contact-name"
+                      name="name"
                       required
+                      autoComplete="name"
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       className="field"
-                      placeholder="Your name"
+                      placeholder="Jay…"
                     />
                   </div>
                   <div>
-                    <label className="font-micro mb-1.5 block text-mist/65">Email</label>
+                    <label htmlFor="contact-email" className="font-micro mb-1.5 block text-mist/65">
+                      Email
+                    </label>
                     <input
+                      id="contact-email"
+                      name="email"
                       required
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      spellCheck={false}
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       className="field"
@@ -106,23 +118,33 @@ export const Contact: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <label className="font-micro mb-1.5 block text-mist/65">Subject (optional)</label>
+                  <label htmlFor="contact-subject" className="font-micro mb-1.5 block text-mist/65">
+                    Subject (optional)
+                  </label>
                   <input
+                    id="contact-subject"
+                    name="subject"
+                    autoComplete="off"
                     value={subject}
                     onChange={(event) => setSubject(event.target.value)}
                     className="field"
-                    placeholder="Project inquiry, collaboration…"
+                    placeholder="Project inquiry, collab…"
                   />
                 </div>
                 <div>
-                  <label className="font-micro mb-1.5 block text-mist/65">Message</label>
+                  <label htmlFor="contact-message" className="font-micro mb-1.5 block text-mist/65">
+                    Message
+                  </label>
                   <textarea
+                    id="contact-message"
+                    name="message"
                     required
                     rows={5}
+                    autoComplete="off"
                     value={message}
                     onChange={(event) => setMessage(event.target.value)}
                     className="field resize-none"
-                    placeholder="What would you like to work on?"
+                    placeholder="What do you want to build?"
                   />
                 </div>
                 <input
@@ -135,9 +157,17 @@ export const Contact: React.FC = () => {
                   autoComplete="off"
                   aria-hidden
                 />
-                {error && <p className="text-sm text-rose-300">{error}</p>}
+                {error && (
+                  <p className="text-sm text-rose-300" role="alert" aria-live="polite">
+                    {error}
+                  </p>
+                )}
                 <button type="submit" disabled={sending} className="btn-solid w-full sm:w-auto">
-                  {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+                  {sending ? (
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Send size={18} aria-hidden="true" />
+                  )}
                   {sending ? 'Sending…' : 'Send message'}
                 </button>
               </form>

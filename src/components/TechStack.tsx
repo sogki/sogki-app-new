@@ -10,7 +10,7 @@ const techCategories = [
     icon: <Code2 size={20} />,
     title: 'Frontend',
     titleJp: 'フロントエンド',
-    blurb: 'Interfaces with personality — branded UI, motion, and product-facing craft.',
+    blurb: 'React, motion, the visible bit. I care how it feels.',
     technologies: ['React', 'React Native', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Framer Motion'],
   },
   {
@@ -18,7 +18,7 @@ const techCategories = [
     icon: <Database size={20} />,
     title: 'Backend',
     titleJp: 'バックエンド',
-    blurb: 'APIs, data models, and the systems that keep products reliable under load.',
+    blurb: 'Node, Postgres, APIs. Keep it boring and solid.',
     technologies: ['Node.js', 'MySQL', 'Rust', 'PostgreSQL', 'REST APIs'],
   },
   {
@@ -26,7 +26,7 @@ const techCategories = [
     icon: <Cloud size={20} />,
     title: 'Tools & Platforms',
     titleJp: 'ツールとプラットフォーム',
-    blurb: 'Shipping stack — auth, hosting, databases, and the day-to-day toolchain.',
+    blurb: 'Supabase, Vercel, GitHub. Whatever gets a deploy out.',
     technologies: ['Supabase', 'Vercel', 'GitHub', 'PostgreSQL'],
   },
 ];
@@ -69,7 +69,7 @@ export const TechStack: React.FC = () => {
             </h2>
           </div>
           <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
-            Click a lane to focus it. Tap interests to pin what actually shapes how I build.
+            Click a stack. Pin interests if they&apos;re true.
           </p>
         </div>
 

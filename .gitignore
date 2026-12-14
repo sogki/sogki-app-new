@@ -17,6 +17,7 @@ tmp
 # Gradle / Fabric mod build artifacts and caches
 mods/**/.gradle/
 mods/**/build/
+mods/**/bin/
 mods/**/.gradle-user-home/
 mods/**/.gradle-user-home-*/
 

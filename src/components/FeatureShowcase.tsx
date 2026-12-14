@@ -8,44 +8,38 @@ const features = [
   {
     id: 'product-delivery',
     icon: <Palette size={22} />,
-    title: 'Product-Led Frontend',
-    description:
-      'I design and build interfaces that are opinionated, branded, and conversion-aware, not just component demos.',
+    title: 'UI that isn\'t generic',
+    description: 'If it looks like every other SaaS site, I scrap it and start over.',
   },
   {
     id: 'live-data-systems',
     icon: <Zap size={22} />,
-    title: 'Live Data Experiences',
-    description:
-      'ARCPedia demonstrates event tracking, map/data exploration, and practical utility workflows in production.',
+    title: 'Live game tools',
+    description: 'ARCPedia is live. Maps, items, events, raid stuff. Players actually open it.',
   },
   {
     id: 'collector-products',
     icon: <Sparkles size={22} />,
-    title: 'Collector-Focused Products',
-    description:
-      'Binderly TCG — my main project — brings binders, pricing, and discovery together for Pokémon collectors in closed beta.',
+    title: 'Collector stuff',
+    description: 'Binderly: binders, prices, set tracking for Pokémon collectors. Closed beta.',
   },
   {
     id: 'full-stack-ownership',
     icon: <Rocket size={22} />,
-    title: 'Full-Stack Ownership',
-    description:
-      'From database and API design to polished UI delivery, I handle complete product slices independently.',
+    title: 'Whole slice',
+    description: 'Schema to UI. I\'d rather finish the thing than hand off a half-built mess.',
   },
   {
     id: 'scalable-foundations',
     icon: <Shield size={22} />,
-    title: 'Scalable Foundations',
-    description:
-      'I architect data models and app structure to support feature velocity without sacrificing maintainability.',
+    title: 'Boring foundations',
+    description: 'Data models and structure first, so later features don\'t wreck everything.',
   },
   {
     id: 'execution-speed',
     icon: <Code2 size={22} />,
-    title: 'Fast Iteration, High Polish',
-    description:
-      'I ship quickly, test with real users, and continuously refine based on behavior and feedback.',
+    title: 'Ship first',
+    description: 'Get it out. Watch people use it. Fix the dumb parts.',
   },
 ];
 
@@ -59,7 +53,9 @@ function FeatureCard({
   return (
     <article className="group flex w-[20rem] shrink-0 flex-col border border-mist/25 bg-panel p-6 transition-colors hover:border-mist/55 sm:w-[22rem]">
       <div className="mb-6 flex items-start justify-between">
-        <span className="text-mist transition-transform group-hover:scale-110">{feature.icon}</span>
+        <span className="text-mist transition-transform group-hover:scale-110" aria-hidden="true">
+          {feature.icon}
+        </span>
         <span className="font-micro text-mist/60">{String((index % features.length) + 1).padStart(2, '0')}</span>
       </div>
       <h3 className="font-display text-2xl text-ink">{feature.title}</h3>
@@ -87,11 +83,11 @@ export const FeatureShowcase: React.FC = () => {
             <p className="font-jp text-base text-mist">{jp}</p>
             <p className="font-micro mt-2 text-mist/80">03 / PRACTICE</p>
             <h2 className="font-display mt-3 text-5xl text-ink sm:text-6xl md:text-7xl">
-              {getString(siteContent, 'features.section_title', 'What I Bring')}
+              {getString(siteContent, 'features.section_title', 'What I do')}
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-white/65 lg:text-right">
-            A comprehensive approach to building digital products that matter — hover to pause the rail.
+            Hover pauses the scroll.
           </p>
         </motion.div>
       </div>

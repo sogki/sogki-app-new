@@ -5,6 +5,7 @@ const sections = [
   { id: 'home', kanji: '家', label: 'Home' },
   { id: 'about', kanji: '私', label: 'About' },
   { id: 'features', kanji: '特', label: 'Features' },
+  { id: 'frequency', kanji: '調', label: 'Frequency' },
   { id: 'projects', kanji: '作', label: 'Projects' },
   { id: 'contact', kanji: '話', label: 'Contact' },
 ];
@@ -12,6 +13,16 @@ const sections = [
 export const KanjiScrollbar: React.FC = () => {
   const [activeSection, setActiveSection] = useState('home');
   const [isClickNavigating, setIsClickNavigating] = useState(false);
+  const [visibleSections, setVisibleSections] = useState(sections);
+
+  useEffect(() => {
+    const syncVisible = () => {
+      setVisibleSections(sections.filter((section) => document.getElementById(section.id)));
+    };
+    syncVisible();
+    const frame = window.requestAnimationFrame(syncVisible);
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -24,13 +35,13 @@ export const KanjiScrollbar: React.FC = () => {
       { root: null, rootMargin: '-40% 0px -40% 0px', threshold: 0 }
     );
 
-    sections.forEach((section) => {
+    visibleSections.forEach((section) => {
       const element = document.getElementById(section.id);
       if (element) observer.observe(element);
     });
 
     return () => observer.disconnect();
-  }, [isClickNavigating]);
+  }, [isClickNavigating, visibleSections]);
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -43,7 +54,7 @@ export const KanjiScrollbar: React.FC = () => {
 
   return (
     <div className="fixed right-2 top-1/2 z-40 hidden -translate-y-1/2 space-y-1 sm:right-4 lg:block">
-      {sections.map((section) => {
+      {visibleSections.map((section) => {
         const active = activeSection === section.id;
         return (
           <button

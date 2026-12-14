@@ -34,7 +34,7 @@ function mapProjectRow(row: Record<string, unknown>): Project {
     tier: (row.tier as Project['tier']) ?? 'supporting',
     tagline: isArcpedia
       ? ((row.tagline as string | null) ??
-        'Live companion for Arc Raiders — events, maps, item intel, and raid planning.')
+        'Arc Raiders companion. Events, maps, items, raid planning.')
       : ((row.tagline as string | null) ?? null),
     status_note: (row.status_note as string | null) ?? null,
     long_description: (row.long_description as string | null) ?? null,

@@ -51,7 +51,7 @@ export function BlogListPage() {
             </h1>
           </div>
           <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
-            Notes on engineering, design, and the products in between.
+            Engineering, design, random product notes.
           </p>
         </header>
 

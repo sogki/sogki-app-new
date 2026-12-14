@@ -73,7 +73,7 @@ export function ProjectsIndexPage() {
             </h1>
           </div>
           <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
-            The full archive of shipped, paused, and retired work.
+            Everything I&apos;ve shipped, parked, or killed.
           </p>
         </header>
 

@@ -52,7 +52,7 @@ export const Projects: React.FC = () => {
               {getString(
                 siteContent,
                 'projects.section_description',
-                'Products, platforms, and client work — built end to end.'
+                'Products, platforms, client work. Built end to end.'
               )}
             </p>
           </div>

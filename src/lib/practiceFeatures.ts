@@ -9,50 +9,44 @@ export type PracticeFeature = {
 export const PRACTICE_FEATURES: PracticeFeature[] = [
   {
     id: 'product-delivery',
-    title: 'Product-Led Frontend',
-    titleJp: 'プロダクト主導のフロントエンド',
-    description:
-      'I design and build interfaces that are opinionated, branded, and conversion-aware, not just component demos.',
-    descriptionJp: 'コンポーネント実装だけでなく、ブランドと成果を意識したUIを設計・実装。',
+    title: "UI that isn't generic",
+    titleJp: '普通じゃないUI',
+    description: 'If it looks like every other SaaS site, I scrap it and start over.',
+    descriptionJp: '他と同じに見えるなら作り直す。',
   },
   {
     id: 'live-data-systems',
-    title: 'Live Data Experiences',
-    titleJp: 'リアルタイムデータ体験',
-    description:
-      'ARCPedia demonstrates event tracking, map/data exploration, and practical utility workflows in production.',
-    descriptionJp: 'ARCPediaで、イベント追跡・地図探索・実用的なワークフローを本番運用。',
+    title: 'Live game tools',
+    titleJp: 'ライブゲームツール',
+    description: 'ARCPedia is live. Maps, items, events, raid stuff. Players actually open it.',
+    descriptionJp: 'ARCPediaは本番。地図・アイテム・イベント・レイド。',
   },
   {
     id: 'collector-products',
-    title: 'Collector-Focused Products',
-    titleJp: 'コレクター向けプロダクト',
-    description:
-      'Binderly TCG — my main project — brings binders, pricing, and discovery together for Pokémon collectors in closed beta.',
-    descriptionJp: 'メインプロジェクトのBinderly TCGで、バインダー・価格・発見をコレクター向けに統合。',
+    title: 'Collector stuff',
+    titleJp: 'コレクター向け',
+    description: 'Binderly: binders, prices, set tracking for Pokémon collectors. Closed beta.',
+    descriptionJp: 'Binderly。バインダー・価格・セット進捗。クローズドベータ。',
   },
   {
     id: 'full-stack-ownership',
-    title: 'Full-Stack Ownership',
-    titleJp: 'フルスタック開発力',
-    description:
-      'From database and API design to polished UI delivery, I handle complete product slices independently.',
-    descriptionJp: 'DB設計からAPI、UI仕上げまで、一人でエンドツーエンドに完遂可能。',
+    title: 'Whole slice',
+    titleJp: 'まるごと',
+    description: "Schema to UI. I'd rather finish the thing than hand off a half-built mess.",
+    descriptionJp: 'スキーマからUIまで自分で仕上げる。',
   },
   {
     id: 'scalable-foundations',
-    title: 'Scalable Foundations',
-    titleJp: '拡張可能な基盤',
-    description:
-      'I architect data models and app structure to support feature velocity without sacrificing maintainability.',
-    descriptionJp: '保守性を維持しながら、機能追加の速度を高める設計を実践。',
+    title: 'Boring foundations',
+    titleJp: '地味な基盤',
+    description: "Data models and structure first, so later features don't wreck everything.",
+    descriptionJp: '後で壊れないよう、先に構造を固める。',
   },
   {
     id: 'execution-speed',
-    title: 'Fast Iteration, High Polish',
-    titleJp: '高速改善と高品質',
-    description:
-      'I ship quickly, test with real users, and continuously refine based on behavior and feedback.',
-    descriptionJp: '素早くリリースし、実ユーザーの反応を元に継続改善。',
+    title: 'Ship first',
+    titleJp: 'まず出す',
+    description: 'Get it out. Watch people use it. Fix the dumb parts.',
+    descriptionJp: '出して、見て、直す。',
   },
 ];

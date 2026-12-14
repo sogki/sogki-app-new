@@ -12,6 +12,7 @@ html {
   scroll-behavior: smooth;
   overflow-x: hidden;
   min-height: 100%;
+  color-scheme: dark;
 }
 
 body {
@@ -24,6 +25,14 @@ body {
   min-height: 100%;
   scrollbar-width: thin;
   scrollbar-color: rgba(167, 139, 250, 0.45) transparent;
+  -webkit-tap-highlight-color: rgba(196, 181, 253, 0.25);
+}
+
+button,
+a,
+[role='button'],
+summary {
+  touch-action: manipulation;
 }
 
 code,
@@ -105,8 +114,13 @@ body {
 }
 
 :root {
-  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-fast: 180ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-smooth: var(--ease-enter);
+  --motion-fast: 160ms;
+  --motion-ui: 280ms;
+  --motion-hero: 620ms;
   --void: #07060c;
   --panel: #0c0a14;
   --ink: #f4f0ff;
@@ -114,6 +128,45 @@ body {
   --pulse: #8b5cf6;
   --deep: #4c1d95;
   --line: rgba(196, 181, 253, 0.22);
+}
+
+/* Work Frequency dial — solid poster control, no browser chrome glow */
+.work-frequency-dial {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: rgba(196, 181, 253, 0.35);
+  outline: none;
+  cursor: pointer;
+}
+
+.work-frequency-dial::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  border: 1px solid #c4b5fd;
+  background: #7c3aed;
+  cursor: grab;
+}
+
+.work-frequency-dial::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  border: 1px solid #c4b5fd;
+  background: #7c3aed;
+  border-radius: 0;
+  cursor: grab;
+}
+
+.work-frequency-dial:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #f4f0ff;
+  outline-offset: 2px;
+}
+
+.work-frequency-dial:focus-visible::-moz-range-thumb {
+  outline: 2px solid #f4f0ff;
+  outline-offset: 2px;
 }
 
 a,

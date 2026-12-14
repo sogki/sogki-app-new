@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ExternalLink, Github } from 'lucide-react';
 import type { Project } from '../lib/siteData';
 import { projectHref } from '../lib/siteData';
-import { smoothEase } from '../lib/motionPresets';
+import { easeEnter } from '../lib/motionPresets';
 import ProjectStatusBadge from './ProjectStatusBadge';
 import { PosterMedia } from './poster/PosterMedia';
 
@@ -21,10 +21,10 @@ export default function MainProjectSpotlight({ project }: { project: Project }) 
 
       <motion.article
         className="group grid items-stretch lg:grid-cols-[1.15fr_0.85fr]"
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.65, ease: smoothEase }}
+        transition={{ duration: 0.55, ease: easeEnter }}
       >
         <div className="relative overflow-hidden border-y border-mist/20 bg-void lg:border-r">
           <PosterMedia

@@ -4,11 +4,12 @@ import { useSiteData } from '../context/SiteDataContext';
 import { projectHref } from '../lib/siteData';
 import { BayerWash } from './poster/BayerWash';
 import { socialIcon } from './socialIcons';
+import { WarpBrandTitle } from './WarpBrandTitle';
 
 const WORK_BLURBS: Record<string, string> = {
-  'Binderly TCG': 'Pokémon collection platform — closed beta',
+  'Binderly TCG': 'Pokémon collection platform. Closed beta.',
   '50andBad': 'Live community product',
-  ARCPedia: 'Arc Raiders companion tooling',
+  ARCPedia: 'Arc Raiders companion',
 };
 
 const btnSize = 'inline-flex h-11 items-center justify-center gap-2 px-4 text-sm';
@@ -40,9 +41,12 @@ export const Footer: React.FC = () => {
     };
   });
 
+  const rawTagline = footerConfig?.tagline?.trim() || '';
+  // Skip the old brochure line if it's still in CMS
   const tagline =
-    footerConfig?.tagline?.trim() ||
-    'Software engineer & designer building tools for collectors, gamers, and communities.';
+    !rawTagline || /full-stack product engineering/i.test(rawTagline)
+      ? 'Engineer and designer. Collectors, gamers, weird little communities.'
+      : rawTagline;
   const year = new Date().getFullYear();
 
   const destinations = [
@@ -64,7 +68,6 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="relative z-20 -mt-8 overflow-hidden bg-void pt-8">
-      {/* Dither sits under content; void scrim keeps type readable */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] min-h-[200px]">
         <BayerWash variant="footer" resolution={150} opacity={0.88} />
         <div className="absolute inset-0 bg-gradient-to-t from-void/20 via-void/55 to-void" />
@@ -80,10 +83,13 @@ export const Footer: React.FC = () => {
       <div className="relative z-10 mx-auto max-w-[1400px] px-5 pb-12 pt-6 sm:px-8 sm:pb-14">
         <div className="grid items-start gap-12 md:grid-cols-12 md:gap-8 lg:gap-12">
           <div className="flex flex-col md:col-span-5">
-            <h2 className="font-display text-4xl leading-none text-ink sm:text-5xl">Sogki</h2>
-            <p className="font-jp mt-3 text-sm tracking-[0.14em] text-mist">創る · 作る · 届ける</p>
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-white/85">{tagline}</p>
-            <div className="mt-auto flex flex-wrap gap-2 pt-8">
+            <h2 className="font-display text-4xl leading-none tracking-tight text-ink sm:text-5xl">
+              Sogki
+            </h2>
+            <p className="mt-3 max-w-[16rem] text-sm leading-snug text-white/65 sm:text-base">
+              {tagline}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
               {socialLinks.map((social) => (
                 <a
                   key={social.platform}
@@ -173,10 +179,12 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-          <p className="text-base font-medium text-ink sm:text-lg">© {year} Sogki</p>
-          <p className="text-sm text-white/70">Engineered & designed in the open.</p>
-        </div>
+        <p className="mt-14 font-display text-2xl leading-none tracking-tight text-ink sm:text-3xl">
+          <span className="text-mist">©</span> {year}{' '}
+          <span className="inline-block text-pulse">
+            <WarpBrandTitle text="Sogki" />
+          </span>
+        </p>
       </div>
     </footer>
   );

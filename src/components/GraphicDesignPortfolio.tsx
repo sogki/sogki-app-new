@@ -237,7 +237,7 @@ export const GraphicDesignPortfolio: React.FC = () => {
             </h1>
           </div>
           <p className="mx-auto mt-5 max-w-xl text-base text-white/65">
-            Selected visual work organized by client. Open a client to look through the assets.
+            Client work and personal pieces. Open a row to flip through.
           </p>
         </header>
 

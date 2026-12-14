@@ -121,6 +121,34 @@ export function washTone(
   return Math.min(1, Math.max(0, base * 0.75 + diag * 0.45));
 }
 
+/**
+ * Pointer-reactive signal field tone (0–1).
+ * Soft ambient drift + radial hotspot around normalized pointer (px, py).
+ */
+export function signalTone(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  t: number,
+  px: number,
+  py: number
+): number {
+  const nx = x / Math.max(w - 1, 1);
+  const ny = y / Math.max(h - 1, 1);
+  const driftX = 0.04 * Math.sin(t * 0.4);
+  const driftY = 0.03 * Math.cos(t * 0.32);
+  const cx = Math.min(1, Math.max(0, px + driftX * 0.15));
+  const cy = Math.min(1, Math.max(0, py + driftY * 0.15));
+
+  const dist = Math.hypot(nx - cx, ny - cy);
+  const hotspot = Math.max(0, 1 - dist * 1.85);
+  const ambient = 0.12 + 0.1 * Math.sin(t * 0.55 + nx * 2.2 + ny);
+  const vignette = 1 - Math.hypot(nx - 0.5, ny - 0.55) * 0.35;
+
+  return Math.min(1, Math.max(0, hotspot * 0.92 + ambient * 0.35) * vignette);
+}
+
 export function writeRgb(data: Uint8ClampedArray, i: number, rgb: Rgb, a = 255) {
   data[i] = rgb[0];
   data[i + 1] = rgb[1];
