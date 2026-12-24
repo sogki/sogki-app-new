@@ -410,19 +410,23 @@ export default function GiftApp({ slug }: { slug: string }) {
       </section>
 
       <section
-        className="mx-auto grid max-w-[920px] grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3"
+        className="mx-auto flex max-w-[920px] flex-wrap justify-center gap-3 sm:gap-5"
         aria-label="Gift cards"
       >
         {Array.from({ length: state.total_cards }, (_, i) => (
-          <GiftCard
+          <div
             key={i}
-            index={i}
-            label={labelsByPosition.get(i)}
-            missedLabel={lockedByPosition.get(i)}
-            locked={cardLocked && pendingIndex !== i}
-            pending={pendingIndex === i}
-            onReveal={(pos) => void handleReveal(pos)}
-          />
+            className="w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-0.84rem)]"
+          >
+            <GiftCard
+              index={i}
+              label={labelsByPosition.get(i)}
+              missedLabel={lockedByPosition.get(i)}
+              locked={cardLocked && pendingIndex !== i}
+              pending={pendingIndex === i}
+              onReveal={(pos) => void handleReveal(pos)}
+            />
+          </div>
         ))}
       </section>
 
