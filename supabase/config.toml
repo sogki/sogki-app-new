@@ -48,3 +48,7 @@ verify_jwt = false
 # Resend inbound webhook (email.received)
 [functions.mail-inbound]
 verify_jwt = false
+
+# Public gift reveal game (subdomain pages)
+[functions.gift-api]
+verify_jwt = false

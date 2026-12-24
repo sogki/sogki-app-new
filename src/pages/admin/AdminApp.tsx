@@ -32,6 +32,7 @@ import {
   Target,
   ClipboardList,
   FolderKanban,
+  Gift,
 } from 'lucide-react';
 import AdminLogin from './AdminLogin';
 import AdminDashboard from './AdminDashboard';
@@ -52,6 +53,8 @@ import AdminMasterSetCompletion from './AdminMasterSetCompletion';
 import AdminCvs from './AdminCvs';
 import AdminMail from './AdminMail';
 import AdminLifePage from './AdminLifePage';
+import AdminGifts from './AdminGifts';
+import AdminGiftEditorPage from './AdminGiftEditorPage';
 import AdminGraphicsAssetPage from './AdminGraphicsAssetPage';
 import SentinelLayout from './sentinel/SentinelLayout';
 import SentinelDashboard from './sentinel/SentinelDashboard';
@@ -135,6 +138,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/admin/mail', label: 'Mail', icon: Mail },
       { to: '/admin/cvs', label: 'CV Manager', icon: Briefcase },
+      { to: '/admin/gifts', label: 'Gifts', icon: Gift },
       { to: '/admin/resourcepacks', label: 'Resource Packs', icon: Package },
     ],
   },
@@ -302,6 +306,9 @@ function AdminRoutes() {
               <Route path="master-set-completion" element={<AdminMasterSetCompletion />} />
               <Route path="mail" element={<AdminMail />} />
               <Route path="cvs" element={<AdminCvs />} />
+              <Route path="gifts" element={<AdminGifts />} />
+              <Route path="gifts/new" element={<AdminGiftEditorPage />} />
+              <Route path="gifts/:id" element={<AdminGiftEditorPage />} />
               <Route path="sentinel" element={<SentinelLayout />}>
                 <Route index element={<SentinelDashboard />} />
                 <Route path="scanner" element={<SentinelScanner />} />

@@ -44,6 +44,55 @@ export type MailMessage = MailMessageSummary & {
   text_body: string | null;
 };
 
+export type GiftRevealMode = 'cooldown' | 'single';
+
+export type GiftPageInput = {
+  slug: string;
+  recipient_name: string;
+  title: string;
+  message: string;
+  cooldown_hours: number;
+  access_code: string | null;
+  is_active: boolean;
+  notify_on_reveal: boolean;
+  /** `single`: they open one card and the rest lock. */
+  reveal_mode: GiftRevealMode;
+  /** Item labels in display order. Omit to leave items untouched. */
+  items?: string[];
+};
+
+export type GiftPageSummary = {
+  id: string;
+  slug: string;
+  recipient_name: string;
+  title: string;
+  message: string;
+  cooldown_hours: number | string;
+  access_code: string | null;
+  is_active: boolean;
+  /** Missing until migration 043 is applied. */
+  notify_on_reveal?: boolean;
+  /** Missing until migration 044 is applied. */
+  reveal_mode?: GiftRevealMode;
+  created_at: string;
+  updated_at: string;
+  item_count: number;
+  revealed_count: number;
+  revealed_items: { label: string; revealed_at: string; card_position: number | null }[];
+};
+
+export type GiftItem = {
+  id: string;
+  label: string;
+  sort_order: number;
+  revealed_at: string | null;
+  card_position: number | null;
+};
+
+export type GiftPageDetail = Omit<GiftPageSummary, 'item_count' | 'revealed_count' | 'revealed_items'> & {
+  items: GiftItem[];
+};
+
 export function getAdminToken(): string | null {
   return localStorage.getItem('admin_token');
 }
@@ -296,6 +345,16 @@ export const adminApi = {
     }
     return payload;
   },
+
+  giftPages: () => adminApi.get('gift_pages') as Promise<GiftPageSummary[]>,
+  giftPage: (id: string) => adminApi.get(`gift_pages/${id}`) as Promise<GiftPageDetail>,
+  createGiftPage: (data: GiftPageInput) => adminApi.post('gift_pages', data) as Promise<GiftPageDetail>,
+  updateGiftPage: (id: string, data: Partial<GiftPageInput>) =>
+    adminApi.patch(`gift_pages/${id}`, data) as Promise<GiftPageDetail>,
+  deleteGiftPage: (id: string) => adminApi.delete(`gift_pages/${id}`),
+  setGiftItems: (id: string, items: string[]) =>
+    adminApi.post(`gift_pages/${id}/items`, { items }) as Promise<GiftPageDetail>,
+  resetGiftPage: (id: string) => adminApi.post(`gift_pages/${id}/reset`, {}) as Promise<GiftPageDetail>,
 
   cvs: () => adminApi.get('cvs'),
   createCv: (data: unknown) => adminApi.post('cvs', data),

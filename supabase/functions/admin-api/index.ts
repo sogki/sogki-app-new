@@ -272,9 +272,297 @@ async function handleGet(supabase: any, parts: string[], url: URL) {
         updated_at: data?.updated_at ?? null,
       });
     }
+    case 'gift_pages': {
+      if (id) {
+        const page = await loadGiftPageWithItems(supabase, id);
+        if (!page) return json({ error: 'Gift page not found' }, 404);
+        return json(page);
+      }
+      const { data, error } = await supabase
+        .from('gift_pages')
+        .select('*, gift_items(id, label, revealed_at, card_position)')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const pages = (data ?? []).map((row: any) => {
+        const { gift_items: items, ...page } = row;
+        const list = (items ?? []) as {
+          label: string;
+          revealed_at: string | null;
+          card_position: number | null;
+        }[];
+        const revealed = list
+          .filter((i) => i.revealed_at)
+          .sort((a, b) => Date.parse(a.revealed_at!) - Date.parse(b.revealed_at!))
+          .map((i) => ({ label: i.label, revealed_at: i.revealed_at, card_position: i.card_position }));
+        return {
+          ...page,
+          item_count: list.length,
+          revealed_count: revealed.length,
+          revealed_items: revealed,
+        };
+      });
+      return json(pages);
+    }
     default:
       return json({ error: 'Unknown resource' }, 404);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Gift reveal game
+// ---------------------------------------------------------------------------
+
+const GIFT_SLUG_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+const GIFT_RESERVED_SLUGS = new Set([
+  'www', 'admin', 'api', 'mail', 'app', 'gift', 'cname', 'ftp', 'smtp', 'imap', 'pop', 'ns1', 'ns2',
+  'webmail', 'blog', 'dev', 'staging', 'status', 'cdn', 'assets', 'static', 'send', 'resend',
+]);
+const MAX_GIFT_ITEMS = 200;
+const MAX_GIFT_LABEL_LENGTH = 200;
+
+function validateGiftSlug(value: unknown): { slug: string } | { error: string } {
+  const slug = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!slug) return { error: 'Subdomain is required.' };
+  if (!GIFT_SLUG_RE.test(slug)) {
+    return { error: 'Subdomain may only contain lowercase letters, numbers and hyphens (not at the start or end).' };
+  }
+  if (GIFT_RESERVED_SLUGS.has(slug)) {
+    return { error: `"${slug}" is reserved and cannot be used as a gift subdomain.` };
+  }
+  return { slug };
+}
+
+/** Whitelist + validate editable gift page fields. Only keys present in `body` are returned. */
+function buildGiftPagePayload(body: any, requireSlug: boolean): { payload: Record<string, unknown> } | { error: string } {
+  const payload: Record<string, unknown> = {};
+
+  if (requireSlug || Object.prototype.hasOwnProperty.call(body, 'slug')) {
+    const result = validateGiftSlug(body.slug);
+    if ('error' in result) return { error: result.error };
+    payload.slug = result.slug;
+  }
+  for (const key of ['recipient_name', 'title', 'message'] as const) {
+    if (Object.prototype.hasOwnProperty.call(body, key)) {
+      payload[key] = typeof body[key] === 'string' ? body[key].trim() : '';
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'cooldown_hours')) {
+    const hours = Number(body.cooldown_hours);
+    if (!Number.isFinite(hours) || hours < 0 || hours > 100000) {
+      return { error: 'Cooldown must be a number of hours between 0 and 100000.' };
+    }
+    payload.cooldown_hours = Math.round(hours * 100) / 100;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'access_code')) {
+    const code = typeof body.access_code === 'string' ? body.access_code.trim() : '';
+    payload.access_code = code ? code : null;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'is_active')) {
+    payload.is_active = Boolean(body.is_active);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'notify_on_reveal')) {
+    payload.notify_on_reveal = Boolean(body.notify_on_reveal);
+  }
+  if (Object.prototype.hasOwnProperty.call(body, 'reveal_mode')) {
+    if (body.reveal_mode !== 'cooldown' && body.reveal_mode !== 'single') {
+      return { error: 'Reveal mode must be "cooldown" or "single".' };
+    }
+    payload.reveal_mode = body.reveal_mode;
+  }
+  return { payload };
+}
+
+async function loadGiftPageWithItems(supabase: any, id: string) {
+  const { data: page, error } = await supabase.from('gift_pages').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!page) return null;
+  const { data: items, error: itemsErr } = await supabase
+    .from('gift_items')
+    .select('id, label, sort_order, revealed_at, card_position')
+    .eq('page_id', id)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (itemsErr) throw itemsErr;
+  return { ...page, items: items ?? [] };
+}
+
+function parseGiftLabels(raw: unknown): { labels: string[] } | { error: string } {
+  let list: unknown[];
+  if (Array.isArray(raw)) list = raw;
+  else if (typeof raw === 'string') list = raw.split(/\r?\n/);
+  else return { error: 'items must be a list of strings or a newline-separated string.' };
+
+  const labels = list
+    .map((v) => (typeof v === 'string' ? v.trim() : ''))
+    .filter(Boolean);
+  if (labels.length > MAX_GIFT_ITEMS) {
+    return { error: `Too many items (max ${MAX_GIFT_ITEMS}).` };
+  }
+  if (labels.some((l) => l.length > MAX_GIFT_LABEL_LENGTH)) {
+    return { error: `Each item must be ${MAX_GIFT_LABEL_LENGTH} characters or fewer.` };
+  }
+  return { labels };
+}
+
+/**
+ * Make the page's items match `labels`, in order, without wiping reveal history:
+ * existing items with a matching label keep their revealed state; removed labels are
+ * deleted; new labels are inserted. Revealed cards are then re-packed so every
+ * card_position stays inside [0, total).
+ */
+async function syncGiftItems(supabase: any, pageId: string, labels: string[]) {
+  const { data: existing, error: fetchErr } = await supabase
+    .from('gift_items')
+    .select('id, label, sort_order, revealed_at, card_position')
+    .eq('page_id', pageId);
+  if (fetchErr) throw fetchErr;
+
+  const pool = new Map<string, any[]>();
+  for (const row of existing ?? []) {
+    const bucket = pool.get(row.label) ?? [];
+    bucket.push(row);
+    pool.set(row.label, bucket);
+  }
+  // Prefer keeping revealed rows when a label appears more than once.
+  for (const bucket of pool.values()) {
+    bucket.sort((a, b) => Number(Boolean(b.revealed_at)) - Number(Boolean(a.revealed_at)));
+  }
+
+  const toInsert: { page_id: string; label: string; sort_order: number }[] = [];
+  const keepIds = new Set<string>();
+  const sortUpdates: { id: string; sort_order: number }[] = [];
+
+  labels.forEach((label, index) => {
+    const bucket = pool.get(label);
+    const match = bucket?.shift();
+    if (match) {
+      keepIds.add(match.id);
+      if (match.sort_order !== index) sortUpdates.push({ id: match.id, sort_order: index });
+    } else {
+      toInsert.push({ page_id: pageId, label, sort_order: index });
+    }
+  });
+
+  const removeIds = (existing ?? []).map((r: any) => r.id).filter((rid: string) => !keepIds.has(rid));
+  if (removeIds.length) {
+    const { error } = await supabase.from('gift_items').delete().in('id', removeIds);
+    if (error) throw error;
+  }
+  for (const upd of sortUpdates) {
+    const { error } = await supabase.from('gift_items').update({ sort_order: upd.sort_order }).eq('id', upd.id);
+    if (error) throw error;
+  }
+  if (toInsert.length) {
+    const { error } = await supabase.from('gift_items').insert(toInsert);
+    if (error) throw error;
+  }
+
+  // Re-pack revealed positions that now fall outside the card grid.
+  const total = labels.length;
+  const kept = (existing ?? []).filter((r: any) => keepIds.has(r.id) && r.revealed_at);
+  const used = new Set<number>(
+    kept.filter((r: any) => r.card_position !== null && r.card_position < total).map((r: any) => r.card_position)
+  );
+  const displaced = kept.filter((r: any) => r.card_position === null || r.card_position >= total);
+  let cursor = 0;
+  for (const row of displaced) {
+    while (used.has(cursor)) cursor++;
+    used.add(cursor);
+    const { error } = await supabase.from('gift_items').update({ card_position: cursor }).eq('id', row.id);
+    if (error) throw error;
+  }
+}
+
+function giftWriteError(err: any): Response | null {
+  const code = err?.code;
+  if (code === '23505') return json({ error: 'That subdomain is already taken by another gift page.' }, 409);
+  if (code === '23514') return json({ error: 'Invalid gift page values (check subdomain and cooldown).' }, 400);
+  return null;
+}
+
+async function handleGiftMutate(supabase: any, method: string, parts: string[], body: any) {
+  const [, id, action] = parts;
+
+  // POST gift_pages/:id/reset — clear all reveals
+  if (id && action === 'reset' && method === 'POST') {
+    const { error } = await supabase
+      .from('gift_items')
+      .update({ revealed_at: null, card_position: null })
+      .eq('page_id', id);
+    if (error) throw error;
+    return json(await loadGiftPageWithItems(supabase, id));
+  }
+
+  // POST gift_pages/:id/items — replace item list
+  if (id && action === 'items' && (method === 'POST' || method === 'PUT')) {
+    const parsed = parseGiftLabels(body?.items);
+    if ('error' in parsed) return json({ error: parsed.error }, 400);
+    const page = await loadGiftPageWithItems(supabase, id);
+    if (!page) return json({ error: 'Gift page not found' }, 404);
+    await syncGiftItems(supabase, id, parsed.labels);
+    return json(await loadGiftPageWithItems(supabase, id));
+  }
+
+  if (action) return json({ error: 'Unknown gift action' }, 404);
+
+  // POST gift_pages — create (optionally with items)
+  if (method === 'POST' && !id) {
+    const built = buildGiftPagePayload(body ?? {}, true);
+    if ('error' in built) return json({ error: built.error }, 400);
+    let labels: string[] | null = null;
+    if (body?.items !== undefined) {
+      const parsed = parseGiftLabels(body.items);
+      if ('error' in parsed) return json({ error: parsed.error }, 400);
+      labels = parsed.labels;
+    }
+    const { data, error } = await supabase.from('gift_pages').insert(built.payload).select().single();
+    if (error) {
+      const mapped = giftWriteError(error);
+      if (mapped) return mapped;
+      throw error;
+    }
+    if (labels && labels.length) await syncGiftItems(supabase, data.id, labels);
+    return json(await loadGiftPageWithItems(supabase, data.id));
+  }
+
+  // PATCH/PUT gift_pages/:id — update (optionally with items)
+  if ((method === 'PATCH' || method === 'PUT') && id) {
+    const built = buildGiftPagePayload(body ?? {}, false);
+    if ('error' in built) return json({ error: built.error }, 400);
+    let labels: string[] | null = null;
+    if (body?.items !== undefined) {
+      const parsed = parseGiftLabels(body.items);
+      if ('error' in parsed) return json({ error: parsed.error }, 400);
+      labels = parsed.labels;
+    }
+    if (Object.keys(built.payload).length) {
+      const { data, error } = await supabase
+        .from('gift_pages')
+        .update(built.payload)
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) {
+        const mapped = giftWriteError(error);
+        if (mapped) return mapped;
+        throw error;
+      }
+      if (!data) return json({ error: 'Gift page not found' }, 404);
+    }
+    if (labels) await syncGiftItems(supabase, id, labels);
+    const page = await loadGiftPageWithItems(supabase, id);
+    if (!page) return json({ error: 'Gift page not found' }, 404);
+    return json(page);
+  }
+
+  // DELETE gift_pages/:id
+  if (method === 'DELETE' && id) {
+    const { error } = await supabase.from('gift_pages').delete().eq('id', id);
+    if (error) throw error;
+    return json({ ok: true });
+  }
+
+  return json({ error: 'Method not allowed' }, 405);
 }
 
 async function handleProjectPreviewUpload(supabase: any, req: Request) {
@@ -768,6 +1056,10 @@ async function handleMutate(supabase: any, method: string, parts: string[], body
     }
 
     return json({ error: 'Method not allowed' }, 405);
+  }
+
+  if (resource === 'gift_pages') {
+    return await handleGiftMutate(supabase, method, parts, body);
   }
 
   if (resource === 'binder_showcases' && method === 'DELETE' && id) {
